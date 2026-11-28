@@ -154,13 +154,6 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
   box-shadow: inset 0 1px 6px #020b1890,0 1px 0 #cce9ff12;
   border: 1px solid #a3c9eb32;
 }
-.floor::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-  background-image: linear-gradient(90deg,#b9dfff0c 1px,transparent 1px),linear-gradient(#b9dfff0c 1px,transparent 1px);
-  background-size: 26px 26px; background-position: center;
-  -webkit-mask-image: radial-gradient(ellipse,#000 5%,#000a 57%,transparent 92%);
-  mask-image: radial-gradient(ellipse,#000 5%,#000a 57%,transparent 92%);
-}
 .stage {
   width: 71%; margin: 0 auto 21px; position: relative; text-align: center; padding: 2px 0 10px;
   color: #d1e3f6; font-size: .8125rem; font-weight: 540; letter-spacing: .15em;
@@ -256,7 +249,7 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
   .searchbox button {min-height: 44px; padding-inline: 13px; font-size: .875rem}
   .map,.feed {border-radius: 19px}.map {padding: 19px 10px 14px}.feed {padding: 18px 15px 20px}
   .map .heading {padding-inline: 5px}.overall {font-size: .75rem; gap: 5px}.overall .track {width: 31px}
-  .floor {margin-top: 14px; padding: 9px 4px; border-radius: 12px}.floor::before {background-size: 19px 19px}
+  .floor {margin-top: 14px; padding: 9px 4px; border-radius: 12px}
   .stage {margin-bottom: 12px}#tables {gap: 8px 1px}.table {gap: 9px}.table h3 {width: clamp(37px,10.2vw,49px)}
   .rear {margin-top: 13px}.feed-tools {gap: 9px}
 }
