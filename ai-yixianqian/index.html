@@ -168,17 +168,23 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 .sync::before {content: ""; width: 6px; height: 6px; border-radius: 50%; background: #8397af}
 .sync[data-live="yes"]::before {background: #75d5c2; box-shadow: 0 0 0 3px #66cbb516}
 .sync[data-live="no"]::before {background: #e9b47c}
-.empty {display: flex; align-items: center; position: relative; gap: 13px; margin-top: 21px; padding: 18px 0 5px; border-top: 1px solid var(--line)}
-.empty::before {content:""; flex: none; width: 8px; height: 8px; margin-left: 4px; border: 1px solid #9cbacf; border-radius: 50%; box-shadow: 0 0 0 4px #a7d4ff0c}
-#activity {list-style: none; padding: 0; margin-top: 21px; max-height: 380px; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain}
+.feed-tools {display: flex; align-items: center; gap: 14px; flex-wrap: wrap}
+#latest {min-height: 38px; padding: 0 13px; border: 1px solid #86afce65; border-radius: 9px; color: #d7edff; background: #243d57; font-size: .8125rem}
+#latest:enabled:hover {background: #325171}
+#latest:disabled {opacity: .55; cursor: default}
+.activity-frame {--row-height: 3rem; margin-top: 14px; overflow: hidden; border: 1px solid #a3c9e138; border-radius: 13px; background: #081a2eaa}
+.empty {margin: 0; padding: 14px 18px}
+#activity {list-style: none; padding: 0; margin: 0; max-height: calc(6 * var(--row-height)); overflow-y: auto; overflow-anchor: none; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #52728d #102337}
 #activity:empty {display: none}
-#activity li {position: relative; display: grid; align-items: baseline; grid-template-columns: auto minmax(0,1fr) auto; gap: 10px; padding: 12px 0 12px 19px}
-#activity li::before {content:""; position: absolute; z-index: 1; left: 1px; top: 20px; width: 5px; height: 5px; border: 1px solid #8faac1; border-radius: 50%; background: #1a3045}
-#activity li:first-child::before {background:#b4eaff; border-color:#d3f2ff; box-shadow:0 0 8px #8ed4ff80}
-#activity li:not(:last-child)::after {content:""; position:absolute; left:4px; top:27px; bottom:-20px; width:1px; background:#8eacc343}
-#activity time {color:var(--secondary); font-size:.8125rem; font-variant-numeric:tabular-nums}
-.person {overflow-wrap:anywhere; font-weight:550}
-.dest {color:#b3dfff; font-size:.8125rem; white-space:nowrap}
+#activity:focus-visible {outline: 2px solid #79bfff; outline-offset: -2px}
+#activity li {display: grid; align-items: center; grid-template-columns: .5rem auto minmax(0,1fr) auto; gap: clamp(8px,1.2vw,16px); height: var(--row-height); padding: 0 clamp(10px,1.5vw,20px); border-bottom: 1px solid #9ec6e019}
+#activity li:last-child {border-bottom-color: transparent}
+#activity li::before {content: ""; width: 6px; height: 6px; border-radius: 50%; border: 1px solid #8faac1; background: #1a3045}
+#activity li:first-child::before {background: #b4eaff; border-color: #d3f2ff; box-shadow: 0 0 8px #8ed4ff80}
+#activity time {color: var(--secondary); font-size: .8125rem; font-variant-numeric: tabular-nums}
+.person {min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550}
+.dest {color: #b3dfff; font-size: .8125rem; white-space: nowrap}
+@media (pointer: coarse) {#latest {min-height: 44px}}
 dialog {width: min(370px,calc(100% - 32px)); padding: 26px; border: 1px solid #799bc158; border-radius: 22px; background: linear-gradient(150deg,#233a56,#112138); color: var(--ink); box-shadow: 0 24px 80px #030c1a80}
 dialog::backdrop {background: #030c1bbd; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px)}
 dialog h2 {margin-bottom: 20px}dialog label,.error {font-size: .875rem}
@@ -188,19 +194,11 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
 @media(min-width: 821px) {
   .floor {padding-inline: clamp(30px,5.5vw,90px)}
   .feed {padding-block: 20px 23px}
-  .feed:has(#activity:empty) {display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px}
-  .feed:has(#activity:empty) .heading {display: contents}
-  .feed:has(#activity:empty) .sync {order: 2; margin-left: auto}
-  .feed:has(#activity:empty) .empty {padding: 0; margin: 0; border: 0}
-  .feed:has(#activity:empty) .empty::before {display: none}
-  #activity:not(:empty) {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); column-gap: clamp(18px,3vw,42px); max-height: 186px; margin-top: 13px}
-  #activity li {border-top: 1px solid var(--line)}
-  #activity li::after {display: none}
 }
 @media(max-width: 820px) {
   main {max-width: 710px}
   .feed {padding-top: 18px}
-  .lookup {width: min(100%,570px)}#activity {max-height: 295px}
+  .lookup {width: min(100%,570px)}
 }
 @media(max-width: 540px) {
   .page {--master-top: 36px; padding-inline: 12px}
@@ -212,7 +210,7 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
   .map .heading {padding-inline: 5px}.overall {font-size: .75rem; gap: 5px}.overall .track {width: 31px}
   .floor {margin-top: 14px; padding: 9px 4px; border-radius: 12px}.floor::before {background-size: 19px 19px}
   .stage {margin-bottom: 12px}#tables {gap: 8px 1px}.table {gap: 9px}.table h3 {width: clamp(37px,10.2vw,49px)}
-  .rear {margin-top: 13px}.empty,#activity {margin-top: 13px}
+  .rear {margin-top: 13px}.feed-tools {gap: 9px}
 }
 @media(prefers-reduced-motion: reduce) {.table h3 {transition: none}}
 @media(forced-colors: active) {
@@ -242,8 +240,14 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
     <div class="floor"><div class="stage">舞台 · LED</div><div id="tables"></div><p class="rear">会场后方</p></div>
   </section>
     <section class="feed" aria-labelledby="feedTitle">
-      <div class="heading"><h2 id="feedTitle">签到分桌动态</h2><span class="sync" id="sync" role="status">正在同步</span></div>
-      <p class="empty" id="empty" hidden>等待首位嘉宾入席</p><ol id="activity"></ol>
+      <div class="heading">
+        <h2 id="feedTitle">签到分桌动态</h2>
+        <div class="feed-tools"><span class="sync" id="sync" role="status">正在同步</span><button type="button" id="latest" aria-controls="activity" disabled>回到最新</button></div>
+      </div>
+      <div class="activity-frame">
+        <p class="empty" id="empty" hidden>等待首位嘉宾入席</p>
+        <ol id="activity" aria-label="签到分桌记录，最新在前" tabindex="0"></ol>
+      </div>
     </section>
   </div>
 </main>
@@ -400,11 +404,49 @@ $('lookup').onsubmit = event => {
   else if (results.length) $('matches').querySelector('button').focus();
 };
 
+const activity = $('activity');
+const latest = $('latest');
+function updateLatestButton() {
+  latest.disabled = activity.scrollTop <= 1;
+}
+activity.addEventListener('scroll', updateLatestButton, {passive: true});
+latest.onclick = () => {
+  activity.scrollTop = 0;
+  activity.focus({preventScroll: true});
+  updateLatestButton();
+};
+
+function renderActivity(arrivals) {
+  // Keep the first visible record in place when new arrivals are inserted above it.
+  const top = Math.max(0, activity.scrollTop);
+  const rowHeight = activity.firstElementChild?.getBoundingClientRect().height || 0;
+  const index = rowHeight ? Math.floor(top / rowHeight) : 0;
+  const anchor = top > 1 ? activity.children[index]?.dataset.record : null;
+  const offset = top - index * rowHeight;
+  const ordered = [...arrivals].reverse().sort((a, b) => (Date.parse(b.time) || 0) - (Date.parse(a.time) || 0));
+  const fragment = document.createDocumentFragment();
+  let anchorIndex = -1;
+  for (const [i, guest] of ordered.entries()) {
+    const row = element('li', null), date = new Date(guest.time);
+    row.dataset.record = JSON.stringify([guest.name, guest.time]);
+    if (row.dataset.record === anchor) anchorIndex = i;
+    const stamp = element('time', Number.isNaN(+date) ? '—' : timeFormat.format(date));
+    const person = element('span', guest.name, 'person');
+    person.title = guest.name;
+    row.append(stamp, person, element('span', '入席 ' + tableLabel(guest.table), 'dest'));
+    fragment.append(row);
+  }
+  activity.replaceChildren(fragment);
+  activity.scrollTop = anchorIndex < 0 ? top : anchorIndex * rowHeight + offset;
+  $('empty').hidden = Boolean(ordered.length);
+  updateLatestButton();
+}
+
 function renderBoard(data) {
   snapshot = data;
   const tables = [...data.tables].sort((a,b) => a.id-b.id);
   const physical = tables.length === 14 && tables.every((t,i) => t.id === i+1);
-  const tableNodes = document.createDocumentFragment(), events = document.createDocumentFragment();
+  const tableNodes = document.createDocumentFragment();
   const occupied = new Map();
   for (const {table} of data.arrivals) occupied.set(table, (occupied.get(table) || 0) + 1);
   $('tables').classList.toggle('physical', physical);
@@ -424,14 +466,7 @@ function renderBoard(data) {
   const overall = progressMeter(data.arrivals.length, tables.reduce((n,t) => n+t.capacity, 0), '全场入席进度');
   $('overallMeter').replaceChildren(overall);
   $('tables').replaceChildren(tableNodes);
-  for (const g of [...data.arrivals].reverse()) {
-    const row = element('li', null), d = new Date(g.time);
-    const stamp = element('time', Number.isNaN(+d) ? '—' : timeFormat.format(d));
-    row.append(stamp, element('span',g.name,'person'), element('span','入席 '+tableLabel(g.table),'dest'));
-    events.append(row);
-  }
-  $('activity').replaceChildren(events);
-  $('empty').hidden = Boolean(data.arrivals.length);
+  renderActivity(data.arrivals);
   updateLookup();
 }
 let fetching = false;
