@@ -48,6 +48,7 @@ h1,h2,h3,p,ul,ol {margin: 0}
   background: url("forum-kv.webp") 50% 9.15% / 298.795% auto no-repeat; filter: grayscale(1) contrast(1.5);
 }
 #entry {
+  flex: none; white-space: nowrap;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; color: #f1f5fb; font-size: .875rem; padding: 0 16px;
   background: rgba(228,239,255,.075); border: 1px solid rgba(225,237,255,.22); border-radius: 30px;
@@ -56,6 +57,11 @@ h1,h2,h3,p,ul,ol {margin: 0}
 .lock {position: relative; display: inline-block; width: 11px; height: 9px; margin-top: 4px; border: 1.4px solid currentColor; border-radius: 2.5px}
 .lock::before {content: ""; position: absolute; width: 5px; height: 5px; top: -6px; left: 1.6px; border: 1.4px solid currentColor; border-bottom: 0; border-radius: 6px 6px 0 0}
 .hero {color: #f9fbff; text-align: center; padding: clamp(32px,4vw,62px) 0 clamp(52px,5vw,84px)}
+.hero {position: relative; isolation: isolate}
+.hero::before {
+  content: ""; position: absolute; inset: 0 -2vw -2px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 55% 59% at 50% 74%,rgba(3,13,29,.78),rgba(5,17,36,.48) 49%,transparent 100%);
+}
 .event-meta {display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; font-size: clamp(.875rem,1.15vw,1rem); font-weight: 520; color: #c7d8ed}
 .event-meta time {font-variant-numeric: tabular-nums; letter-spacing: .04em; padding-left: 12px; border-left: 1px solid #6a7b94; line-height: 1}
 .hero h1 {margin-top: 16px; line-height: 1.16; font-weight: 680; letter-spacing: -.045em}
