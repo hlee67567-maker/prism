@@ -420,7 +420,34 @@ $('drawBtn').onclick=()=>start();
 $('assignBtn').onclick=()=>{const table=$('manualTable').value;if(table && !$('assignBtn').disabled) void start(Number(table));};
 $('guestSelect').oninput=()=>{clearResult();renderMap();updateGuest();};$('nextBtn').onclick=()=>{const next=state.guests.find(g=>!state.records.some(r=>r.guestId===g.id));if(next){$('guestSelect').value='';$('guestName').textContent='静候入席';$('resultRole').textContent='让专业相遇，让交流发生';$('tableNumber').textContent='—';$('seatDetail').textContent='随机相遇 · 共话未来';$('resultNote').textContent='每位嘉宾仅分配一次';$('cardLabel').textContent='WELCOME TO THE TABLE';$('resultCard').classList.remove('revealed');renderMap();$('nextBtn').hidden=true;updateGuest();}else status('名单中的嘉宾均已入席');};
 $('fullBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{status('当前环境不支持全屏，请使用浏览器全屏功能');}};
-$('settingsBtn').onclick=async()=>{if(!ready){status('正在连接共用席位…');void refresh();return;}if(busy||rolling)return;busy=true;try{if(!adminKey){leaveStaff();return;}const a=await api('admin');acceptState(a);settingsRevision=revision;}catch(e){alert(e.message);return;}finally{busy=false;}$('titleInput').value=state.title;$('tableCount').value=state.tables.length;$('capacity').value=state.tables.every(t=>t.capacity===state.tables[0].capacity)?state.tables[0].capacity:'';$('capacity').placeholder='沿用各桌容量';$('frontTables').value=(state.frontTables||[]).join(',');$('priorityNames').value=state.guests.filter(g=>g.priority).map(g=>g.name).join('\n');$('showSeats').checked=state.showSeats;$('guestInput').value=state.guests.map(g=>[g.name,g.org,g.title].map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')).join('\n');$('settingsError').textContent='';$('settings').showModal();};$('titlePreset').onchange=()=>{if($('titlePreset').value)$('titleInput').value=$('titlePreset').value;};
+$('settingsBtn').onclick = async () => {
+  if (!ready) { status('正在连接共用席位…'); void refresh(); return; }
+  if (busy || rolling) return;
+  const previousRevision = revision;
+  busy = true;
+  try {
+    const data = await api('admin');
+    acceptState(data);
+    settingsRevision = revision;
+  } catch (error) {
+    alert(error.message);
+    return;
+  } finally {
+    busy = false;
+  }
+  if (previousRevision !== revision) render();
+  $('titleInput').value = state.title;
+  $('tableCount').value = state.tables.length;
+  $('capacity').value = state.tables.every(t => t.capacity === state.tables[0].capacity) ? state.tables[0].capacity : '';
+  $('capacity').placeholder = '沿用各桌容量';
+  $('frontTables').value = (state.frontTables || []).join(',');
+  $('priorityNames').value = state.guests.filter(g => g.priority).map(g => g.name).join('\n');
+  $('showSeats').checked = state.showSeats;
+  $('guestInput').value = state.guests.map(g => [g.name,g.org,g.title].map(v => '"'+v.replace(/"/g,'""')+'"').join(',')).join('\n');
+  $('settingsError').textContent = '';
+  $('settings').showModal();
+};
+$('titlePreset').onchange=()=>{if($('titlePreset').value)$('titleInput').value=$('titlePreset').value;};
 for (const [id, step] of [['removeTable', -1], ['addTable', 1]]) {
   $(id).onclick = () => {
     const field = $('tableCount');
@@ -515,10 +542,10 @@ async function exportResults(button, backup) {
     if (backup) {
       download('AI一线牵完整备份'+suffix+'.json', JSON.stringify(state,null,2), 'application/json');
     } else {
-      const columns = ['姓名','机构','职务','桌号',...(state.showSeats ? ['席位号'] : []),'抽取时间'];
+      const columns = ['姓名','机构','职务','桌号',...(state.showSeats ? ['席位号'] : []),'入席时间（北京时间）'];
       const rows = state.records.map(record => {
         const person = guest(record.guestId);
-        return [person.name,person.org,person.title,record.table,...(state.showSeats ? [record.seat] : []),new Date(record.time).toLocaleString('zh-CN')];
+        return [person.name,person.org,person.title,record.table,...(state.showSeats ? [record.seat] : []),new Date(record.time).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})];
       });
       download('入席结果'+suffix+'.csv', csv([columns,...rows]), 'text/csv;charset=utf-8');
     }
