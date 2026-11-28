@@ -28,16 +28,31 @@ h1,h2,h3,p,ul,ol {margin: 0}
   padding: 0 clamp(14px,4.7vw,80px) clamp(56px,7.5vw,124px);
   background: #040d1c;
 }
-/* This full-height layer shows only the text-free lower quarter of the supplied artwork.
-   Scale both axes together so the direction and proportions of the beams stay true. */
-.ambient {position: absolute; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; background: #040c1c}
-.ambient img {
-  position: absolute; bottom: 0; left: 50%; height: 330%; width: auto; max-width: none;
-  transform: translateX(-52%); opacity: .63;
+/* The backdrop is sized only by the viewport; the document scrolls over it. */
+.ambient {
+  position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh;
+  overflow: hidden; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 0% 24%,#19365080,transparent 49%),
+    radial-gradient(ellipse at 100% 66%,#15528b70,transparent 52%),
+    linear-gradient(152deg,#071225,#061226 55%,#0b203a);
+}
+/* Only the text-free lower edge of the original is used for the surrounding light. */
+.ambient-band {
+  --band-width: max(110vw,1000px);
+  position: absolute; inset: auto 0 0; overflow: hidden;
+  height: min(56%,calc(var(--band-width) * .215));
+  -webkit-mask-image: linear-gradient(transparent,#000 55%);
+  mask-image: linear-gradient(transparent,#000 55%);
+}
+.ambient-band img {
+  position: absolute; bottom: 0; left: 50%; width: var(--band-width); height: auto;
+  transform: translateX(-50%); opacity: .52;
 }
 .ambient::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(to bottom,#050e20 1%,rgba(4,13,30,.91) 17%,rgba(4,12,28,.45) 43%,rgba(2,10,25,.16) 77%,rgba(3,11,23,.54));
+  background: radial-gradient(ellipse at 49% 59%,#04102470,transparent 70%),
+              linear-gradient(180deg,#040d1b2b,transparent 72%,#03112836);
 }
 /* The central artwork is always the original, at its native aspect ratio.
    The outer feather lies beyond both logos, all type, and the blue divider. */
@@ -237,7 +252,6 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
 @media(max-width: 540px) {
   .page {--master-top: 36px; padding-inline: 12px}
   .masthead {top: 5px; right: 10px}#entry {padding-inline: 12px; font-size: .8125rem}
-  .ambient img {transform: translateX(-50%)}
   .lookup {margin-bottom: 18px}.searchbox {gap: 10px; padding: 4px 5px 4px 15px}
   .searchbox button {min-height: 44px; padding-inline: 13px; font-size: .875rem}
   .map,.feed {border-radius: 19px}.map {padding: 19px 10px 14px}.feed {padding: 18px 15px 20px}
@@ -268,7 +282,7 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
 </style>
 </head>
 <body><div class="page">
-<div class="ambient" aria-hidden="true"><img src="forum-kv.webp" alt="" width="1984" height="1417"></div>
+<div class="ambient" aria-hidden="true"><div class="ambient-band"><img src="forum-kv.webp" alt="" width="1984" height="1417"></div></div>
 <div class="master-frame" aria-hidden="true"><img src="forum-kv.webp" alt="" width="1984" height="1417" fetchpriority="high"></div>
 <header class="masthead"><button id="entry" type="button"><span class="lock" aria-hidden="true"></span>管理员后台</button></header>
 <div class="hero"><h1 class="sr-only">AI + 出海 · 大变局下中国律所的战略与未来</h1><p class="sr-only">金山办公、法律先生 · 中国律所发展高端论坛 · 2026年11月29日</p></div>
