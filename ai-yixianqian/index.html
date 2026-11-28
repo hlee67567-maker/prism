@@ -292,7 +292,10 @@ function progressMeter(count, capacity, label) {
   meter.setAttribute('aria-valuemax', '100');
   meter.setAttribute('aria-valuenow', String(Math.round(percent)));
   const fill = element('span', null, 'track-fill');
-  fill.style.width = percent + '%';
+  // Give the first arrival a visible mark, even on the short mobile track.
+  fill.style.width = percent > 0 && percent < 100
+    ? `calc(3px + (100% - 3px) * ${percent / 100})`
+    : percent + '%';
   meter.append(fill);
   return meter;
 }
