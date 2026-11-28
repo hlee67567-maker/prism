@@ -68,38 +68,64 @@ h1,h2,h3,p,ul,ol {margin: 0}
 .lock::before {content: ""; position: absolute; width: 5px; height: 5px; top: -6px; left: 1.6px; border: 1.4px solid currentColor; border-bottom: 0; border-radius: 6px 6px 0 0}
 main {position: relative; max-width: var(--page); margin-inline: auto}
 .lookup {position: relative; max-width: 670px; margin: 0 auto clamp(25px,3.7vw,56px)}
-.searchbox {
-  display: flex; align-items: center; gap: 14px; padding: 6px 7px 6px 23px; border-radius: 50px;
-  border: 1px solid transparent;
-  background: linear-gradient(110deg,rgba(15,34,55,.94),rgba(9,24,45,.92)) padding-box,
-              linear-gradient(135deg,#8bafcb,#304964 35%,#527993 75%,#8db3d2) border-box;
-  box-shadow: inset 0 1px 0 #e4f7ff1a,0 8px 32px #0107144d;
+.glass-panel {
+  position: relative; isolation: isolate;
+  --light-x: 32%; --light-y: 0%;
+  border: 1px solid rgba(167,208,246,.32);
+  background:
+    url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAADx0lEQVR42oWY247rKhBEa9ogxP9/rIXAeL9AzpoSmWMpiuNw6Ut1deGf932TpLk+klQltfW7rPsk6dJ/V5cU61lb9yFprDnPutd6PnG/r/2s4L/OjeZ6eGNSmIF7kSQp6/eVlxGPbV6WA2ON6Tavr3WTpEHPhE32Yjeez2UcrxvO3Ov/jEhtB8fa8IGRdX1vJy9JKZAmn5AsPYzawLhgyNenmOc7LQNG3CvyXPdKa2LGJryqReI2DDzwMANPAhQY/WxrCI5NSc/P+74BD+6dS0vdBDiL5Z8YSUivDJOBiBEev7CbDkDeCxPENK7B6D1uoCIHgC9UKHHJQmGlfRYOC3s24IallGnYVfOscRmpvA5jEhzc0W00iDzRAc4L0RDCfR2iWgFictBjvy9sfgEin+Ak5HCH7oZ3TogXDN7RKzCuHoDP6JMmGOVPSn/e960YRNY9ses4RGU/r1jDjavIAAsmgNUiKX7e9+Xiw/J7W3WcqIHXaUxFJHdRkKd+Ge/eV1ROt56TD/xUrBcNo4WK/xow+az1kvFbsJQF7LD8Y313GNFQumGGs+RZKLtVXNhz71F3JpI1ynZIz8R3Rc5vwwmdq2u+A3wCHsW4KG9Qx4GJn+VJt5Kf4CqSXj84kow6soE+nSTKNkh/lO9f+sb7UVghOLhpkI+pfBhmQIcX/bCojPLT2uiGYenQoDueBebuYDR25goQZ4R8GjuzMtuh7JsJudvYntzjfW4SiP0gugIlGzBYVt7j0JiHMXWy1E7bOyTVsLYwEIkJrRSI1LD24Qa6QpjWdqjXMxyZkvpm6mShn+jS8wsbh8mHBqNYpVynwJlhuAxJ98mgCyHMmEzqd7HWjM9uGCm7D/BR80pjNYz1aUZkwzRzsUVIhBMY7GgtDWw9AfZpwZibh8IUIrnnL96RER0jXCy6TrI6KMkSpuzCwitUVzVv6LVw7moGZEFBFkSTZ7hPipOF3XXKqadROkzT2N7fKGuzgZnV9VGNG9T6Q1Q53Yfp6dNhgB0gH45Qriy3QyXsFNlB693o3nlDh+N1AgQmZOu0w+eJRoqkJ9lZvB2kwm3/uZwodigIpPE0t1p/3Jr6kXTFQXK6cqyHlBRjaurxjDcjm5uqHUZdyG1s9UCJn14i9C8padYqwio0QxE2HI+83C+ktG4e0pfe4wDv/8NL9VBl34R/sjPah9viEL4wbji9ZKDWcYLsRp7jUIHkPCqAT3MNA2h8OfKkL8qxHuTpZRxVjbmb9cspKaUvm8w/Xs1Q88iYmy3HNdJO53Xgqt0f4x+M1OiN93XRUwAAAABJRU5ErkJggg==") repeat,
+    linear-gradient(142deg,rgba(210,236,255,.15),transparent 29%,rgba(47,100,167,.05) 68%,rgba(134,186,244,.11)),
+    rgba(12,31,55,.56);
+  -webkit-backdrop-filter: blur(23px) saturate(1.35);
+  backdrop-filter: blur(23px) saturate(1.35);
+  box-shadow: inset 0 1px 0 #e4f6ff38, inset 0 -1px 0 #80bcff16,
+              0 15px 38px -19px #000b, 0 2px 8px #0210293b;
 }
-.searchbox:focus-within {box-shadow: inset 0 1px 0 #fff2,0 0 0 3px #79bfff38,0 10px 33px #03091666}
+.glass-panel::before,.glass-panel::after {
+  content: ""; position: absolute; pointer-events: none; border-radius: inherit;
+}
+.glass-panel::before {
+  inset: 0; z-index: -1; opacity: 0;
+  background: radial-gradient(ellipse 280px 180px at var(--light-x) var(--light-y),#88c9ff28,transparent 100%);
+  transition: opacity .22s ease;
+}
+.glass-panel::after {
+  inset: -1px; padding: 1px;
+  background: radial-gradient(ellipse 210px 140px at var(--light-x) var(--light-y),#e5f9ff 0%,#6abbff 35%,transparent 95%),
+              linear-gradient(140deg,#d1efff90,transparent 27% 69%,#569aff83);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: .55; transition: opacity .22s ease;
+}
+.glass-panel.is-lit,.glass-panel:focus-within {
+  border-color: #79bbff9c;
+  box-shadow: inset 0 1px 0 #e4f6ff55,0 0 0 1px #79b9ff4a,0 0 22px #2687ff38,0 18px 42px -20px #000b;
+}
+.glass-panel.is-lit::before,.glass-panel.is-lit::after,
+.glass-panel:focus-within::after {opacity: 1}
+.searchbox {display: flex; align-items: center; gap: 14px; padding: 6px 7px 6px 23px; border-radius: 50px; background-color: #112842ad}
 .searchbox button {
   flex: none; background: linear-gradient(150deg,#d7edff,#a9cde9 60%,#91b6d6); color: #112943;
   min-height: 44px; padding: 0 21px; border: 1px solid #b8daf1; border-radius: 30px;
   font-weight: 650; font-size: .94rem; box-shadow: inset 0 1px 0 #fff7;
 }
-.searchbox button:hover {background: #dbf1ff}
+.searchbox button {box-shadow: inset 0 1px 0 #fff9,inset 0 -1px 0 #275e8d48,0 2px 9px #071c3b50}
+@media (hover: hover) {
+  .searchbox button:hover {background: #d9efff; box-shadow: 0 0 15px #8ec9ff57}
+}
+.searchbox button:active,#latest:enabled:active,#entry:active,.match:active {filter: brightness(1.12); transform: scale(.985)}
 .lookup .message,.lookup .matches:not(:empty) {
-  color: #dceafa; background: #0a1b30f5; border: 1px solid #83accc57; border-radius: 14px; padding: 9px 13px;
+  color: #e3f0ff; border: 1px solid #91c8f55e; border-radius: 14px; padding: 9px 13px;
+  background: linear-gradient(140deg,#5591b925,transparent 60%),#0b2038d4;
+  -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: inset 0 1px 0 #e0f5ff22,0 8px 22px -9px #01091590;
 }
 .lookup .message:has(+ .matches:not(:empty)) {border-radius: 14px 14px 0 0; border-bottom: 0; padding-bottom: 2px}
 .lookup .message:not([hidden]) + .matches:not(:empty) {margin-top: 0; border-radius: 0 0 14px 14px; border-top: 0}
-.venue {
-  position: relative; isolation: isolate; max-width: 1020px; margin-inline: auto;
-  border: 1px solid rgba(160,195,229,.34); border-radius: 24px;
-  background: linear-gradient(132deg,rgba(23,43,65,.78),rgba(6,18,33,.81) 55%,rgba(10,28,48,.77));
-  box-shadow: inset 0 1px 0 #d5eafa25,0 24px 70px #01091680;
-  -webkit-backdrop-filter: blur(22px) saturate(1.18); backdrop-filter: blur(22px) saturate(1.18);
-}
-.venue::before {
-  content: ""; pointer-events: none; position: absolute; top: -1px; left: 10%; width: 64%; height: 1px;
-  background: linear-gradient(90deg,transparent,#b6e5ffbb,transparent);
-}
-.map,.feed {position: relative; min-width: 0; padding: clamp(20px,2.7vw,38px)}
-.feed {border-top: 1px solid #b7d7fb25; background: linear-gradient(160deg,#28405520,#06132444); border-radius: 0 0 24px 24px}
+.venue {position: relative; max-width: 1020px; margin-inline: auto; display: grid; gap: clamp(14px,2vw,24px)}
+.map,.feed {min-width: 0; padding: clamp(20px,2.7vw,38px); border-radius: 24px}
 .heading {display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px 14px}
 h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; line-height: 1.25; letter-spacing: -.018em}
 .feed h2 {font-size: clamp(1.12rem,1.45vw,1.45rem)}
@@ -109,8 +135,9 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 .overall .track {width: clamp(37px,4.5vw,65px); height: 4px}
 .floor {
   position: relative; isolation: isolate; margin-top: 23px; border-radius: 13px; padding: 15px clamp(12px,2vw,30px) 10px;
-  background: radial-gradient(ellipse at 50% 4%,#36587942,transparent 62%),#06142565;
-  border: 1px solid #91b5d51e;
+  background: radial-gradient(ellipse at 48% 0%,#67acda26,transparent 65%),linear-gradient(160deg,#0a1e335e,#05122279);
+  box-shadow: inset 0 1px 6px #020b1890,0 1px 0 #cce9ff12;
+  border: 1px solid #a3c9eb32;
 }
 .floor::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
@@ -137,7 +164,7 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
   box-shadow: inset 0 0 0 3px #0c1f3466,0 3px 9px #0006; color: #f1f6ff;
   font-family: "SF Pro Display","Segoe UI",-apple-system,sans-serif; font-variant-numeric: tabular-nums;
   font-size: clamp(1.12rem,1.72vw,1.5rem); font-weight: 490; line-height: 1; letter-spacing: -.025em;
-  transition: transform .22s ease-out,box-shadow .22s;
+  transition: transform .2s ease-out,box-shadow .2s, border-color .2s;
 }
 .table h3::before {
   content: ""; position: absolute; inset: -5px; border-radius: 50%; padding: 1px;
@@ -147,6 +174,10 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 }
 .unit {font-family: -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size: .7rem; font-weight: 500; letter-spacing: 0}
 .table .track {height: 4px; width: clamp(32px,3.35vw,46px); max-width: 83%}
+@media (hover: hover) and (pointer: fine) {
+  .table:not(.located):hover h3 {transform: translateY(-2px); border-color: #8bc7ffa8; box-shadow: inset 0 0 0 3px #c4eaff0d,0 0 13px #42a3ff55}
+}
+.table:not(.located):active h3 {border-color: #9bd6ff; box-shadow: 0 0 13px #399dff69}
 .table.located h3 {transform: translateY(-4px); color: white; border-color: #d8f5ff; background: radial-gradient(ellipse at 35% 15%,#79b9e9,#326eaa 60%,#205589); box-shadow: inset 0 1px 1px #e5f7ffb3,0 0 0 3px #8ad6ff35,0 7px 25px #348fe9a3}
 .table.located::after {content: "已定位"; color: #caefff; font-size: .75rem; line-height: 1; position: absolute; bottom: -3px}
 .rear {display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; color: #a8b9cc; font-size: .75rem; letter-spacing: .12em}
@@ -163,7 +194,8 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 .match {display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 44px; padding: 7px 11px; text-align: left; color: #eef6ff; background: transparent; border: 1px solid transparent; border-radius: 9px}
 .match span:first-child {overflow-wrap: anywhere}.match .table-label {color: #a6ddff; white-space: nowrap; font-size: .875rem}
 .match:not(.is-result)::after {content: ''; flex: none; width: 6px; height: 6px; margin-left: auto; margin-right: 3px; border-right: 1px solid #9bc9e7; border-top: 1px solid #9bc9e7; transform: rotate(45deg)}
-.match:hover,.match:focus-visible,.match.is-result {background: #5e98d526; border-color: #81b6f133}
+.match:active,.match:focus-visible,.match.is-result {background: #5e98d526; border-color: #81b6f133}
+@media (hover: hover) {.match:hover {background: #639ee529; border-color: #93c5ff46}}
 .sync {display: inline-flex; align-items: center; gap: 7px; color: var(--secondary); font-size: .8125rem}
 .sync::before {content: ""; width: 6px; height: 6px; border-radius: 50%; background: #8397af}
 .sync[data-live="yes"]::before {background: #75d5c2; box-shadow: 0 0 0 3px #66cbb516}
@@ -172,7 +204,7 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 #latest {min-height: 38px; padding: 0 13px; border: 1px solid #86afce65; border-radius: 9px; color: #d7edff; background: #243d57; font-size: .8125rem}
 #latest:enabled:hover {background: #325171}
 #latest:disabled {opacity: .55; cursor: default}
-.activity-frame {--row-height: 3rem; margin-top: 14px; overflow: hidden; border: 1px solid #a3c9e138; border-radius: 13px; background: #081a2eaa}
+.activity-frame {--row-height: 3rem; margin-top: 14px; overflow: hidden; border: 1px solid #a3c9e138; border-radius: 13px; background: linear-gradient(115deg,#10263e66,#07182c94); box-shadow: inset 0 1px 5px #020a1790,0 1px 0 #cce9ff12}
 .empty {margin: 0; padding: 14px 18px}
 #activity {list-style: none; padding: 0; margin: 0; max-height: calc(6 * var(--row-height)); overflow-y: auto; overflow-anchor: none; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #52728d #102337}
 #activity:empty {display: none}
@@ -184,8 +216,10 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 #activity time {color: var(--secondary); font-size: .8125rem; font-variant-numeric: tabular-nums}
 .person {min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550}
 .dest {color: #b3dfff; font-size: .8125rem; white-space: nowrap}
-@media (pointer: coarse) {#latest {min-height: 44px}}
-dialog {width: min(370px,calc(100% - 32px)); padding: 26px; border: 1px solid #799bc158; border-radius: 22px; background: linear-gradient(150deg,#233a56,#112138); color: var(--ink); box-shadow: 0 24px 80px #030c1a80}
+@media (pointer: coarse) {
+  #latest,.actions button,.searchbox input {min-height: 44px}
+}
+dialog {width: min(370px,calc(100% - 32px)); padding: 26px; border: 1px solid #799bc158; border-radius: 22px; background: linear-gradient(145deg,#365879c9,#101e34de); -webkit-backdrop-filter: blur(25px) saturate(1.3); backdrop-filter: blur(25px) saturate(1.3); color: var(--ink); box-shadow: inset 0 1px 0 #def5ff50,0 0 26px #499fff24,0 24px 80px #030c1a80}
 dialog::backdrop {background: #030c1bbd; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px)}
 dialog h2 {margin-bottom: 20px}dialog label,.error {font-size: .875rem}
 dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; border: 1px solid #6c8aa7; border-radius: 10px; background: #09172a; color: var(--ink)}
@@ -206,14 +240,28 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
   .ambient img {transform: translateX(-50%)}
   .lookup {margin-bottom: 18px}.searchbox {gap: 10px; padding: 4px 5px 4px 15px}
   .searchbox button {min-height: 44px; padding-inline: 13px; font-size: .875rem}
-  .venue {border-radius: 19px}.map {padding: 19px 10px 12px}.feed {padding: 18px 15px 20px}
+  .map,.feed {border-radius: 19px}.map {padding: 19px 10px 14px}.feed {padding: 18px 15px 20px}
   .map .heading {padding-inline: 5px}.overall {font-size: .75rem; gap: 5px}.overall .track {width: 31px}
   .floor {margin-top: 14px; padding: 9px 4px; border-radius: 12px}.floor::before {background-size: 19px 19px}
   .stage {margin-bottom: 12px}#tables {gap: 8px 1px}.table {gap: 9px}.table h3 {width: clamp(37px,10.2vw,49px)}
   .rear {margin-top: 13px}.feed-tools {gap: 9px}
 }
-@media(prefers-reduced-motion: reduce) {.table h3 {transition: none}}
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 500px) and (pointer: coarse) {
+  .page {--master-width: min(85vw,127vh,660px); --master-width: min(85vw,127svh,660px); --master-top: 0px}
+  .hero {height: calc(var(--master-width) * .525)}
+  .masthead {top: 10px}
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel {background-color: #13283de8}
+}
+@media(prefers-reduced-motion: reduce) {
+  .table h3,.glass-panel::before,.glass-panel::after {transition: none}
+  .table:not(.located):hover h3,.searchbox button:active,#latest:enabled:active,#entry:active,.match:active {transform: none}
+}
+
 @media(forced-colors: active) {
+  .glass-panel::before,.glass-panel::after {display: none}
+  .glass-panel {border: 1px solid CanvasText; box-shadow: none}
   .track {border: 1px solid CanvasText}.track-fill {background: Highlight; forced-color-adjust: none}
   .table.located h3 {outline: 3px solid Highlight}
 }
@@ -227,19 +275,19 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
 <main>
   <section class="lookup" aria-labelledby="lookupTitle">
       <h2 class="sr-only" id="lookupTitle">查询桌号</h2>
-      <form class="searchbox" id="lookup" role="search" aria-labelledby="lookupTitle">
-        <span class="lens" aria-hidden="true"></span><input id="query" aria-label="嘉宾姓名" placeholder="输入姓氏或名字，点选本人姓名" aria-controls="matches" type="search" enterkeyhint="search" autocomplete="off" maxlength="80">
+      <form class="searchbox glass-panel" id="lookup" role="search" aria-labelledby="lookupTitle">
+        <span class="lens" aria-hidden="true"></span><input id="query" aria-label="嘉宾姓名" placeholder="输入姓氏或名字" aria-controls="matches" type="search" enterkeyhint="search" autocomplete="off" maxlength="80">
         <button type="submit">查询桌号</button>
       </form>
       <p class="message" id="searchMessage" role="status" hidden></p>
       <ul class="matches" id="matches" aria-label="匹配的已入席嘉宾"></ul>
     </section>
   <div class="venue">
-    <section class="map" aria-labelledby="mapTitle">
+    <section class="map glass-panel" aria-labelledby="mapTitle">
     <div class="heading"><h2 id="mapTitle">现场座位图</h2><div class="overall">全场入席进度 <span id="overallMeter"></span></div></div>
     <div class="floor"><div class="stage">舞台 · LED</div><div id="tables"></div><p class="rear">会场后方</p></div>
   </section>
-    <section class="feed" aria-labelledby="feedTitle">
+    <section class="feed glass-panel" aria-labelledby="feedTitle">
       <div class="heading">
         <h2 id="feedTitle">欢迎莅临</h2>
         <div class="feed-tools"><span class="sync" id="sync" role="status">正在同步</span><button type="button" id="latest" aria-controls="activity" disabled>回到最新</button></div>
@@ -277,6 +325,49 @@ function element(tag, text, className) {
   if (className) node.className = className;
   return node;
 }
+// Keep pointer lighting on the current panel. Touch gestures remain native scrolling.
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let litPanel = null;
+let lightFrame = 0;
+let touchFeedbackTimer = 0;
+let pointerX = 0, pointerY = 0;
+function clearPanelLight() {
+  clearTimeout(touchFeedbackTimer);
+  cancelAnimationFrame(lightFrame);
+  lightFrame = 0;
+  if (litPanel) litPanel.classList.remove('is-lit');
+  litPanel = null;
+}
+function lightPanel(event) {
+  const panel = event.target.closest?.('.glass-panel');
+  if (panel !== litPanel) clearPanelLight();
+  if (!panel) return;
+  clearTimeout(touchFeedbackTimer);
+  litPanel = panel;
+  panel.classList.add('is-lit');
+  if (reducedMotion.matches) return;
+  pointerX = event.clientX;
+  pointerY = event.clientY;
+  if (!lightFrame) lightFrame = requestAnimationFrame(() => {
+    lightFrame = 0;
+    const rect = panel.getBoundingClientRect();
+    panel.style.setProperty('--light-x', (pointerX - rect.left) + 'px');
+    panel.style.setProperty('--light-y', (pointerY - rect.top) + 'px');
+  });
+}
+document.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'touch') lightPanel(event);
+}, {passive: true});
+document.addEventListener('pointerdown', lightPanel, {passive: true});
+document.addEventListener('pointerup', event => {
+  if (event.pointerType === 'touch') touchFeedbackTimer = setTimeout(clearPanelLight, 220);
+}, {passive: true});
+document.addEventListener('pointercancel', clearPanelLight);
+document.documentElement.addEventListener('pointerleave', event => {
+  if (event.pointerType !== 'touch') clearPanelLight();
+});
+window.addEventListener('blur', clearPanelLight);
+
 const timeFormat = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false
 });
