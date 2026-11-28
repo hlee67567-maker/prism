@@ -190,7 +190,7 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 }
 .table:not(.located):active h3 {border-color: #9bd6ff; box-shadow: 0 0 13px #399dff69}
 .table.located h3 {transform: translateY(-4px); color: white; border-color: #d8f5ff; background: radial-gradient(ellipse at 35% 15%,#79b9e9,#326eaa 60%,#205589); box-shadow: inset 0 1px 1px #e5f7ffb3,0 0 0 3px #8ad6ff35,0 7px 25px #348fe9a3}
-.table.located::after {content: "已定位"; color: #caefff; font-size: .75rem; line-height: 1; position: absolute; bottom: -3px}
+.table.located::after {content: "已入席"; color: #caefff; font-size: .75rem; line-height: 1; position: absolute; bottom: -3px}
 .rear {display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; color: #a8b9cc; font-size: .75rem; letter-spacing: .12em}
 .rear::before,.rear::after {content:""; width: 24px; height: 1px; background: #90acc04d}
 .lens {position: relative; display: block; width: 14px; height: 14px; border: 1.5px solid #a5bdd7; border-radius: 50%; flex: none; margin-right: 4px}
@@ -215,9 +215,19 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 #latest {min-height: 38px; padding: 0 13px; border: 1px solid #86afce65; border-radius: 9px; color: #d7edff; background: #243d57; font-size: .8125rem}
 #latest:enabled:hover {background: #325171}
 #latest:disabled {opacity: .55; cursor: default}
-.activity-frame {--row-height: 3rem; margin-top: 14px; overflow: hidden; border: 1px solid #a3c9e138; border-radius: 13px; background: linear-gradient(115deg,#10263e66,#07182c94); box-shadow: inset 0 1px 5px #020a1790,0 1px 0 #cce9ff12}
+.activity-frame {--row-height: 3rem; display: grid; grid-template-columns: minmax(0,1fr) auto; margin-top: 14px; overflow: hidden; border: 1px solid #a3c9e138; border-radius: 13px; background: linear-gradient(115deg,#10263e66,#07182c94); box-shadow: inset 0 1px 5px #020a1790,0 1px 0 #cce9ff12}
 .empty {margin: 0; padding: 14px 18px}
-#activity {list-style: none; padding: 0; margin: 0; max-height: calc(6 * var(--row-height)); overflow-y: auto; overflow-anchor: none; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #52728d #102337}
+#activity {list-style: none; padding: 0; margin: 0; max-height: calc(6 * var(--row-height)); overflow-y: auto; overflow-anchor: none; overscroll-behavior-y: contain; scrollbar-width: none}
+#activity::-webkit-scrollbar {display: none}
+.history-rail {
+  grid-column: 2; grid-row: 1; position: relative; width: 30px; margin-block: 8px;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
+}
+.history-rail::before,.history-thumb {position: absolute; left: 50%; border-radius: 99px}
+.history-rail::before {content: ""; inset-block: 0; width: 4px; margin-left: -2px; background: #b2d6f23b}
+.history-thumb {top: 0; width: 6px; margin-left: -3px; background: #91c6e8; box-shadow: inset 0 1px 0 #e4f6ff88; pointer-events: none}
+.history-rail:hover .history-thumb,.history-rail:focus-visible .history-thumb,.history-rail:active .history-thumb {background: #c7eaff}
+.history-rail:focus-visible {outline: 2px solid #83c5fa; outline-offset: -2px; border-radius: 8px}
 #activity:empty {display: none}
 #activity:focus-visible {outline: 2px solid #79bfff; outline-offset: -2px}
 #activity li {display: grid; align-items: center; grid-template-columns: .5rem auto minmax(0,1fr) auto; gap: clamp(8px,1.2vw,16px); height: var(--row-height); padding: 0 clamp(10px,1.5vw,20px); border-bottom: 1px solid #9ec6e019}
@@ -229,6 +239,7 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 .dest {color: #b3dfff; font-size: .8125rem; white-space: nowrap}
 @media (pointer: coarse) {
   #latest,.actions button,.searchbox input {min-height: 44px}
+  .history-rail {width: 44px}
 }
 dialog {width: min(370px,calc(100% - 32px)); padding: 26px; border: 1px solid #799bc158; border-radius: 22px; background: linear-gradient(145deg,#365879c9,#101e34de); -webkit-backdrop-filter: blur(25px) saturate(1.3); backdrop-filter: blur(25px) saturate(1.3); color: var(--ink); box-shadow: inset 0 1px 0 #def5ff50,0 0 26px #499fff24,0 24px 80px #030c1a80}
 dialog::backdrop {background: #030c1bbd; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px)}
@@ -270,6 +281,8 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
 }
 
 @media(forced-colors: active) {
+  .history-rail::before,.history-thumb {forced-color-adjust: none}
+  .history-rail::before {background: GrayText}.history-thumb {background: Highlight}
   .glass-panel::before,.glass-panel::after {display: none}
   .glass-panel {border: 1px solid CanvasText; box-shadow: none}
   .track {border: 1px solid CanvasText}.track-fill {background: Highlight; forced-color-adjust: none}
@@ -305,6 +318,7 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
       <div class="activity-frame">
         <p class="empty" id="empty" hidden>等待首位嘉宾入席</p>
         <ol id="activity" aria-label="签到分桌记录，最新在前" tabindex="0"></ol>
+        <div id="historyRail" class="history-rail" role="scrollbar" aria-label="浏览签到历史" aria-controls="activity" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" hidden><span class="history-thumb" aria-hidden="true"></span></div>
       </div>
     </section>
   </div>
@@ -506,14 +520,62 @@ $('lookup').onsubmit = event => {
 
 const activity = $('activity');
 const latest = $('latest');
-function updateLatestButton() {
-  latest.disabled = activity.scrollTop <= 1;
+const historyRail = $('historyRail');
+const historyThumb = historyRail.firstElementChild;
+let thumbTravel = 0;
+let grabOffset = 0;
+function updateHistoryControls() {
+  const visible = activity.clientHeight;
+  const limit = activity.scrollHeight - visible;
+  const top = Math.max(0, Math.min(limit, activity.scrollTop));
+  latest.disabled = top <= 1;
+  historyRail.hidden = limit <= 1;
+  if (historyRail.hidden) return;
+  const track = historyRail.clientHeight;
+  const size = Math.min(track, Math.max(44, Math.round(track * visible / activity.scrollHeight)));
+  thumbTravel = track - size;
+  historyThumb.style.height = size + 'px';
+  historyThumb.style.transform = 'translateY(' + (thumbTravel * top / limit) + 'px)';
+  historyRail.setAttribute('aria-valuenow', String(Math.round(100 * top / limit)));
 }
-activity.addEventListener('scroll', updateLatestButton, {passive: true});
+activity.addEventListener('scroll', updateHistoryControls, {passive: true});
+new ResizeObserver(updateHistoryControls).observe(activity);
+function scrollFromPointer(event) {
+  if (!thumbTravel) return;
+  const y = event.clientY - historyRail.getBoundingClientRect().top - grabOffset;
+  activity.scrollTop = Math.max(0, Math.min(1, y / thumbTravel)) * (activity.scrollHeight - activity.clientHeight);
+  updateHistoryControls();
+}
+historyRail.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  const thumb = historyThumb.getBoundingClientRect();
+  grabOffset = event.clientY >= thumb.top && event.clientY <= thumb.bottom ? event.clientY - thumb.top : thumb.height / 2;
+  historyRail.focus({preventScroll: true});
+  historyRail.setPointerCapture(event.pointerId);
+  scrollFromPointer(event);
+  event.preventDefault();
+};
+historyRail.onpointermove = event => {
+  if (historyRail.hasPointerCapture(event.pointerId)) scrollFromPointer(event);
+};
+historyRail.onkeydown = event => {
+  const row = activity.firstElementChild?.offsetHeight || 0;
+  const steps = {ArrowUp: -row, ArrowDown: row, PageUp: -activity.clientHeight, PageDown: activity.clientHeight,
+    Home: -activity.scrollHeight, End: activity.scrollHeight};
+  if (!Object.hasOwn(steps, event.key)) return;
+  event.preventDefault();
+  activity.scrollTop += steps[event.key];
+};
+historyRail.addEventListener('wheel', event => {
+  if (event.ctrlKey || !event.deltaY) return;
+  event.preventDefault();
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? activity.clientHeight : 1;
+  activity.scrollTop += event.deltaY * unit;
+}, {passive: false});
 latest.onclick = () => {
   activity.scrollTop = 0;
   activity.focus({preventScroll: true});
-  updateLatestButton();
+  updateHistoryControls();
 };
 
 function renderActivity(arrivals) {
@@ -539,7 +601,7 @@ function renderActivity(arrivals) {
   activity.replaceChildren(fragment);
   activity.scrollTop = anchorIndex < 0 ? top : anchorIndex * rowHeight + offset;
   $('empty').hidden = Boolean(ordered.length);
-  updateLatestButton();
+  updateHistoryControls();
 }
 
 function renderBoard(data) {
