@@ -241,7 +241,7 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
   </section>
     <section class="feed" aria-labelledby="feedTitle">
       <div class="heading">
-        <h2 id="feedTitle">签到分桌动态</h2>
+        <h2 id="feedTitle">欢迎莅临</h2>
         <div class="feed-tools"><span class="sync" id="sync" role="status">正在同步</span><button type="button" id="latest" aria-controls="activity" disabled>回到最新</button></div>
       </div>
       <div class="activity-frame">
@@ -374,7 +374,6 @@ function updateLookup(reveal = false) {
   }
   if (query && !snapshot) setMessage(offline ? '暂时无法连接，恢复后会自动查询' : '正在读取座位信息…');
   else if (query && !results.length) setMessage(offline ? '上次同步时未查到该姓名，正在重连' : '暂未查到入席记录，请核对姓名或在分桌后再查');
-  else if (results.length && !selectedGuest) setMessage('请选择你的姓名（' + results.length + '）');
   else setMessage('');
   locate(selectedGuest, reveal);
 }
