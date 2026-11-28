@@ -161,8 +161,8 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 .matches {list-style: none; padding: 0; max-height: 250px; overflow: auto; scrollbar-width: thin}
 .matches:not(:empty) {margin-top: 10px}
 .match {display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 44px; padding: 7px 11px; text-align: left; color: #eef6ff; background: transparent; border: 1px solid transparent; border-radius: 9px}
-.match span:first-child {overflow-wrap: anywhere}.match span:last-child {color: #a6ddff; white-space: nowrap; font-size: .875rem}
-.match:hover,.match[aria-pressed="true"] {background: #5e98d526; border-color: #81b6f133}
+.match span:first-child {overflow-wrap: anywhere}.match .table-label {color: #a6ddff; white-space: nowrap; font-size: .875rem}
+.match:hover,.match:focus-visible,.match.is-result {background: #5e98d526; border-color: #81b6f133}
 .sync {display: inline-flex; align-items: center; gap: 7px; color: var(--secondary); font-size: .8125rem}
 .sync::before {content: ""; width: 6px; height: 6px; border-radius: 50%; background: #8397af}
 .sync[data-live="yes"]::before {background: #75d5c2; box-shadow: 0 0 0 3px #66cbb516}
@@ -229,7 +229,7 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
   <section class="lookup" aria-labelledby="lookupTitle">
       <h2 class="sr-only" id="lookupTitle">查询桌号</h2>
       <form class="searchbox" id="lookup" role="search" aria-labelledby="lookupTitle">
-        <span class="lens" aria-hidden="true"></span><input id="query" aria-label="嘉宾姓名" placeholder="输入姓名关键词" type="search" enterkeyhint="search" autocomplete="off" maxlength="80">
+        <span class="lens" aria-hidden="true"></span><input id="query" aria-label="嘉宾姓名" placeholder="输入姓氏或名字，点选本人姓名" aria-controls="matches" type="search" enterkeyhint="search" autocomplete="off" maxlength="80">
         <button type="submit">查询桌号</button>
       </form>
       <p class="message" id="searchMessage" role="status" hidden></p>
@@ -280,6 +280,7 @@ let snapshot = null;
 let selectedGuest = null;
 let results = [];
 let resultsKey = '';
+let composing = false;
 let offline = false;
 
 function progressMeter(count, capacity, label) {
@@ -318,17 +319,17 @@ function setMessage(text) {
   message.hidden = !text;
 }
 function locate(guest, reveal) {
-  selectedGuest = guest;
   const card = guest ? $('table-' + guest.table) : null;
   for (const table of $('tables').children) table.classList.toggle('located', table === card);
-  for (const [i, row] of Array.from($('matches').children).entries()) {
-    row.firstElementChild.setAttribute('aria-pressed', String(Boolean(sameSeat(guest, results[i]))));
-  }
   if (card && reveal) {
     $('query').blur();
     card.scrollIntoView({block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   }
-  if (card) setMessage('座位图已标出 ' + tableLabel(guest.table));
+}
+function selectGuest(guest) {
+  selectedGuest = guest;
+  $('query').value = guest.name;
+  updateLookup(true);
 }
 function updateLookup(reveal = false) {
   const query = normalizedName($('query').value);
@@ -337,36 +338,62 @@ function updateLookup(reveal = false) {
     .filter(item => Number.isFinite(item.rank))
     .sort((a, b) => a.rank - b.rank || a.guest.name.localeCompare(b.guest.name, 'zh-CN') || a.guest.table - b.guest.table)
     .map(item => item.guest) : [];
-  const key = JSON.stringify(results.map(g => [g.name, g.table]));
+  if (selectedGuest) {
+    const sameName = results.filter(guest => guest.name === selectedGuest.name);
+    selectedGuest = sameName.find(guest => sameSeat(guest, selectedGuest)) ||
+      (sameName.length === 1 ? sameName[0] : null);
+  }
+  const rows = selectedGuest ? [selectedGuest] : results;
+  const key = JSON.stringify([Boolean(selectedGuest), rows.map(g => [g.name, g.table])]);
   if (key !== resultsKey) {
     resultsKey = key;
     const list = document.createDocumentFragment();
-    for (const guest of results) {
+    const counts = new Map();
+    for (const guest of rows) counts.set(guest.name, (counts.get(guest.name) || 0) + 1);
+    for (const guest of rows) {
       const row = element('li', null);
-      const button = element('button', null, 'match');
+      const button = element('button', null, selectedGuest ? 'match is-result' : 'match');
       button.type = 'button';
-      button.append(element('span', guest.name), element('span', tableLabel(guest.table)));
-      button.onclick = () => locate(guest, true);
+      button.append(element('span', guest.name));
+      if (selectedGuest || counts.get(guest.name) > 1) {
+        button.append(element('span', tableLabel(guest.table), 'table-label'));
+      }
+      button.onclick = () => selectGuest(guest);
       row.append(button);
       list.append(row);
     }
     $('matches').replaceChildren(list);
   }
-  const selected = results.find(g => sameSeat(g, selectedGuest));
-  const exact = results.filter(g => normalizedName(g.name) === query);
-  const target = selected || (results.length === 1 ? results[0] : exact.length === 1 ? exact[0] : null);
-  locate(target, reveal);
-  if (target) return;
-  if (!query) setMessage('');
-  else if (!snapshot) setMessage(offline ? '暂时无法连接，恢复后会自动查询' : '正在读取座位信息…');
-  else if (!results.length) setMessage(offline ? '上次同步时未查到该姓名，正在重连' : '暂未查到入席记录，请核对姓名或在分桌后再查');
-  else setMessage('请选择姓名，在座位图中定位。');
+  if (query && !snapshot) setMessage(offline ? '暂时无法连接，恢复后会自动查询' : '正在读取座位信息…');
+  else if (query && !results.length) setMessage(offline ? '上次同步时未查到该姓名，正在重连' : '暂未查到入席记录，请核对姓名或在分桌后再查');
+  else setMessage('');
+  locate(selectedGuest, reveal);
 }
+function suggestNames() {
+  selectedGuest = null;
+  updateLookup();
+}
+$('query').oncompositionstart = () => { composing = true; };
+$('query').oncompositionend = () => { composing = false; suggestNames(); };
 $('query').oninput = event => {
-  if (!event.isComposing) { selectedGuest = null; updateLookup(); }
+  if (!composing && !event.isComposing) suggestNames();
 };
-$('query').oncompositionend = () => { selectedGuest = null; updateLookup(); };
-$('lookup').onsubmit = event => { event.preventDefault(); updateLookup(true); };
+$('query').onkeydown = event => {
+  if (event.key === 'ArrowDown' && !composing && $('matches').firstElementChild) {
+    event.preventDefault();
+    $('matches').querySelector('button').focus();
+  }
+};
+$('lookup').onsubmit = event => {
+  event.preventDefault();
+  if (composing) return;
+  updateLookup();
+  const query = normalizedName($('query').value);
+  const exact = results.filter(g => normalizedName(g.name) === query);
+  const guest = selectedGuest || (exact.length === 1 ? exact[0] : results.length === 1 ? results[0] : null);
+  if (guest) selectGuest(guest);
+  else if (results.length) $('matches').querySelector('button').focus();
+};
 
 function renderBoard(data) {
   snapshot = data;
