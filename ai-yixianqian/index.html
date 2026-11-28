@@ -162,6 +162,7 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 .matches:not(:empty) {margin-top: 10px}
 .match {display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 44px; padding: 7px 11px; text-align: left; color: #eef6ff; background: transparent; border: 1px solid transparent; border-radius: 9px}
 .match span:first-child {overflow-wrap: anywhere}.match .table-label {color: #a6ddff; white-space: nowrap; font-size: .875rem}
+.match:not(.is-result)::after {content: ''; flex: none; width: 6px; height: 6px; margin-left: auto; margin-right: 3px; border-right: 1px solid #9bc9e7; border-top: 1px solid #9bc9e7; transform: rotate(45deg)}
 .match:hover,.match:focus-visible,.match.is-result {background: #5e98d526; border-color: #81b6f133}
 .sync {display: inline-flex; align-items: center; gap: 7px; color: var(--secondary); font-size: .8125rem}
 .sync::before {content: ""; width: 6px; height: 6px; border-radius: 50%; background: #8397af}
@@ -369,6 +370,7 @@ function updateLookup(reveal = false) {
   }
   if (query && !snapshot) setMessage(offline ? '暂时无法连接，恢复后会自动查询' : '正在读取座位信息…');
   else if (query && !results.length) setMessage(offline ? '上次同步时未查到该姓名，正在重连' : '暂未查到入席记录，请核对姓名或在分桌后再查');
+  else if (results.length && !selectedGuest) setMessage('请选择你的姓名（' + results.length + '）');
   else setMessage('');
   locate(selectedGuest, reveal);
 }
@@ -379,7 +381,7 @@ function suggestNames() {
 $('query').oncompositionstart = () => { composing = true; };
 $('query').oncompositionend = () => { composing = false; suggestNames(); };
 $('query').oninput = event => {
-  if (!composing && !event.isComposing) suggestNames();
+  if ((!composing && !event.isComposing) || /\p{Script=Han}$/u.test(event.target.value)) suggestNames();
 };
 $('query').onkeydown = event => {
   if (event.key === 'ArrowDown' && !composing && $('matches').firstElementChild) {
