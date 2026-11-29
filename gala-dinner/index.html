@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061229"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>嘉宾晚宴 · 中国律所发展高端论坛</title><link rel="icon" href="data:,"><link rel="preload" as="image" href="forum-light.webp"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hero-art" aria-hidden="true"></div>
+<header class="mast"><div class="navwrap wrap">
+<a class="brand" href="#top" aria-label="论坛晚宴首页"><img src="assets/partners.webp" alt="金山办公 · 法律先生" width="650" height="89"></a>
+<nav id="publicNav" aria-label="页面导航"><a href="#floor">晚宴座位图</a></nav>
+<button class="navbtn sheen" id="adminEntry"><span class="lock" aria-hidden="true"></span>管理入口</button>
+</div></header>
+<main id="publicPage">
+<section class="hero" id="top" aria-label="中国律所发展高端论坛嘉宾晚宴">
+<div class="hero-copy">
+<div class="banquet-label"><i></i><span>嘉宾晚宴</span><i></i></div>
+<h1><img class="kv-main" src="assets/ai-coastal.webp" width="538" height="148" alt="AI + 出海"><img class="kv-sub" src="assets/forum-theme.webp" width="1476" height="123" alt="大变局下中国律所的战略与未来"></h1>
+<p class="event-meta">中国律所发展高端论坛<span></span><time datetime="2026-11-29">2026.11.29</time></p>
+</div></section>
+<div class="guest-content">
+<div id="lookup" class="lookup">
+<form id="searchForm" class="search-form glass sheen" role="search"><span class="magnify" aria-hidden="true"></span><input type="search" id="publicSearch" placeholder="输入嘉宾姓名或部分姓名" aria-label="搜索晚宴嘉宾姓名" maxlength="80" enterkeyhint="search" autocomplete="off" aria-controls="searchResults"><button type="submit" class="sr-only">搜索席位</button></form>
+</div>
+<div id="searchResults" class="results glass" hidden><p id="matchStatus" role="status" aria-live="polite"></p><div id="matchItems"></div></div>
+<section id="floor" class="wrap floor-section"><div class="floor-heading"><div><h2>晚宴座位图</h2><p id="floorInfo" role="status">正在载入座位图…</p></div></div>
+<div class="floor-panel glass sheen"><div class="stage"><span></span><b>主 舞 台</b><span></span></div><div id="publicMap"></div><div class="entrance"><i></i>晚宴入口<i></i></div></div></section>
+</div>
+</main>
+<main id="adminPage" class="wrap admin" hidden>
+<div class="adminhead"><div><h1>晚宴排座</h1><p id="adminInfo"></p></div><div class="actions"><button class="sub" id="undo" data-act="undo" disabled>↶ 撤回调整</button><button class="sub" data-act="layout">桌位布局</button></div></div>
+<div class="workspace"><aside class="roster glass"><div class="panel-heading"><h2>嘉宾名单</h2><button class="text-btn" data-act="guest-add">＋ 新增</button></div>
+<label class="roster-search"><span class="magnify"></span><input id="rosterQuery" type="search" placeholder="搜索姓名、公司或职务" aria-label="筛选嘉宾名单"></label>
+<div class="filters" id="filters"></div><div class="roster-select"><label><input id="allShown" type="checkbox"> 全选当前结果</label><button class="text-btn" data-act="import">批量导入</button></div>
+<div id="rosterList" class="roster-list"></div>
+<div id="batchBar" class="batch-bar" hidden><div class="batch-heading"><span id="batchCount"></span><button class="text-btn" data-act="clear-selected">清空</button></div><div class="batch-controls"><select id="batchDest" aria-label="批量安排目标桌"></select><button class="gold" data-act="batch-place" id="batchPlace">安排入桌</button></div><p class="batch-warning" role="status" id="batchHint"></p></div>
+</aside>
+<section class="board glass"><div class="panel-heading"><h2>座位图</h2><button class="text-btn" data-act="table-add">＋ 新增桌位</button></div><div class="move-strip" id="moveStrip" role="status" hidden></div><div id="adminMap"></div></section>
+</div></main>
+<footer class="wrap footer"><span>中国律所发展高端论坛 · 嘉宾晚宴</span><button id="sync" class="sync" aria-label="刷新座次">同步中</button></footer>
+<dialog id="dialog" aria-labelledby="modalTitle"><header class="dialog-head"><h2 id="modalTitle"></h2><button aria-label="关闭弹窗" id="closeDialog" class="close">×</button></header><div id="modalBody"></div></dialog><div id="toast" role="status" aria-live="polite" hidden></div><script type="module" src="app.mjs"></script>
+</body></html>
