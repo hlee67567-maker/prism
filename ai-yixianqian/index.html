@@ -165,7 +165,7 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 .stage::after {content:""; position: absolute; width: 40%; height: 1px; bottom: -2px; left: 30%; background: linear-gradient(90deg,transparent,#d9f3ff,transparent); box-shadow: 0 1px 12px #69b9ffb3}
 #tables {display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px 4px}
 #tables:empty {min-height: clamp(232px,26vw,311px)}
-#tables.physical {grid-template-columns: repeat(10,minmax(0,1fr))}
+.seat-scroll {max-width:100%;overflow-x:auto;padding-block:6px;margin-block:-6px}
 .table {position: relative; display: grid; align-content: start; justify-items: center; min-width: 0; padding: 7px 0 13px; gap: 11px; scroll-margin-block: 25px}
 .table h3 {
   position: relative; display: flex; align-items: baseline; justify-content: center; align-content: center; flex-wrap: wrap; gap: 2px;
@@ -308,7 +308,7 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
   <div class="venue">
     <section class="map glass-panel" aria-labelledby="mapTitle">
     <div class="heading"><h2 id="mapTitle">现场座位图</h2><div class="overall">全场入席进度 <span id="overallMeter"></span></div></div>
-    <div class="floor"><div class="stage">舞台 · LED</div><div id="tables"></div><p class="rear">会场后方</p></div>
+    <div class="floor"><div class="stage">舞台 · LED</div><div class="seat-scroll"><div id="tables"></div></div><p class="rear">会场后方</p></div>
   </section>
     <section class="feed glass-panel" aria-labelledby="feedTitle">
       <div class="heading">
@@ -325,6 +325,7 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
 </main>
 </div>
 <dialog id="gate" aria-labelledby="gateTitle"><form id="auth"><h2 id="gateTitle">管理员后台</h2><label for="password">管理员密码</label><input id="password" type="password" required autocomplete="current-password" maxlength="256"><p class="error" id="error" role="alert"></p><div class="actions"><button class="dismiss" type="button" id="cancel">取消</button><button class="login" id="submit" type="submit">进入后台</button></div></form></dialog>
+<script src="seat-layout.js"></script>
 <script>window.SEATING_API = 'https://wkipxttondskeefqwswp.supabase.co/rest/v1/rpc/baobao_forum_api';
 window.SEATING_PUBLIC_KEY = 'sb_publishable_bs8p7-rkv1Kn2SOuOyqx4Q_0r2Y7Oqq';
 </script><script>
@@ -607,19 +608,12 @@ function renderActivity(arrivals) {
 function renderBoard(data) {
   snapshot = data;
   const tables = [...data.tables].sort((a,b) => a.id-b.id);
-  const physical = tables.length === 14 && tables.every((t,i) => t.id === i+1);
   const tableNodes = document.createDocumentFragment();
   const occupied = new Map();
   for (const {table} of data.arrivals) occupied.set(table, (occupied.get(table) || 0) + 1);
-  $('tables').classList.toggle('physical', physical);
-  for (const [index, table] of tables.entries()) {
+  for (const table of tables) {
     const card = element('article', null, 'table');
     card.id = 'table-' + table.id;
-    if (physical) {
-      const mid = index >= 5 && index < 9, col = index < 5 ? index : mid ? index-5 : index-9;
-      card.style.gridRow = index < 5 ? '1' : mid ? '2' : '3';
-      card.style.gridColumn = (col*2+(mid?2:1)) + ' / span 2';
-    }
     const label = element('h3', null);
     label.append(element('span', String(table.id).padStart(2,'0')), element('span','桌','unit'));
     card.append(label, progressMeter(occupied.get(table.id) || 0, table.capacity, tableLabel(table.id) + '入席进度'));
@@ -628,6 +622,7 @@ function renderBoard(data) {
   const overall = progressMeter(data.arrivals.length, tables.reduce((n,t) => n+t.capacity, 0), '全场入席进度');
   $('overallMeter').replaceChildren(overall);
   $('tables').replaceChildren(tableNodes);
+  SeatLayout.place($('tables'), SeatLayout.rowsFor(tables.length, data.rowLayout));
   renderActivity(data.arrivals);
   updateLookup();
 }
