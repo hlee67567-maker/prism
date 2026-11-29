@@ -10,9 +10,9 @@
 .table-node.highlight:focus-visible{outline:none}
 .table-node.highlight:focus-visible .dial{outline:2px solid #b3e3ff;outline-offset:5px}
 .table-node.highlight .dial{
- color:#142d43;border:2px solid #fff0c9;transform:scale(1.07);
- background:radial-gradient(ellipse at 26% 15%,#fff3ceaa,transparent 60%),linear-gradient(140deg,#f4dda9 10%,#e8c991 56%,#acc5ce);
- box-shadow:inset 0 0 0 2px #d0ad72,inset 0 0 0 3px #fff1cc,0 0 0 2px #a8d9ff99,0 0 14px 3px #edca8799,0 0 26px 5px #70b8f56b;
+ color:#192e40;border:1px solid #d3c5a6;transform:scale(1.04);
+ background:radial-gradient(ellipse at 28% 16%,#fff1cf40,transparent 63%),linear-gradient(140deg,#d5c6a6 10%,#c4b599 56%,#95a9b5);
+ box-shadow:inset 0 1px 2px #fff3d44d,inset 0 0 0 2px #60727c55,0 0 8px 1px #dbc29245,0 2px 17px 2px #70a9cc42;
 }
 .table-node.highlight .dial strong{font-weight:700}
 .table-node.highlight .dial small{color:#284256}
