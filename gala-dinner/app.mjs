@@ -106,15 +106,11 @@ function rowsOf(s){
  return s.rows.map(size=>{const group=s.tables.slice(start,start+size);start+=size;return group});
 }
 function publicTable(s,t){
- const records=s.records.filter(r=>r.table===t.id).sort((a,b)=>a.seat-b.seat);
  const cap=countSeats(t),number=dialNumber(t),name=number?'号桌':t.label;
  const lit=focusTable?focusTable===t.id:matchedTables.has(t.id);
- const occupied=new Set(records.map(r=>r.seat));
+ const occupied=new Set(s.records.filter(r=>r.table===t.id).map(r=>r.seat));
  const chairs=Array.from({length:cap},(_,i)=>'<i aria-hidden="true" class="chair '+(occupied.has(i+1)?'occupied':'')+'" style="--angle:'+i*360/cap+'deg"></i>').join('');
- const q=$('publicSearch').value.trim();
- const hits=lit&&q?records.filter(r=>Number.isFinite(matchRank(r.name,q))&&(!focusTable||r.seat===focusSeat)):[];
- const names=hits.length?'<span class="guest-tags">'+hits.map(r=>'<span>'+esc(r.name)+'</span>').join('')+'</span>':'';
- return '<button class="table-node sheen '+(lit?'highlight':'')+'" data-act="public-table" data-id="'+a(t.id)+'" aria-label="'+a(t.label)+'"><span class="dial">'+chairs+'<strong>'+esc(number||String(s.tables.indexOf(t)+1).padStart(2,'0'))+'</strong><small>'+esc(name)+'</small></span>'+names+'</button>';
+ return '<button class="table-node sheen '+(lit?'highlight':'')+'" data-act="public-table" data-id="'+a(t.id)+'" aria-label="'+a(t.label)+'"><span class="dial">'+chairs+'<strong>'+esc(number||String(s.tables.indexOf(t)+1).padStart(2,'0'))+'</strong><small>'+esc(name)+'</small></span></button>';
 }
 function paintPublicMap(){
  if(!board)return;
