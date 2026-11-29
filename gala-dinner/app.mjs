@@ -131,8 +131,8 @@ function searchPublic(){
    const same=results.filter(({r})=>r.name===locatedName);
    focusTable=same.length===1?same[0].r.table:'';focusSeat=same.length===1?same[0].r.seat:0;
  }
- $('matchStatus').textContent=(offline?'上次同步 · ':'')+(results.length?'匹配到 '+results.length+' 个席位':'暂未查到“'+query+'”的已排席位，请核对姓名或联系会务组。');
- $('matchItems').innerHTML=results.map(({r})=>{const t=byId(board.tables,r.table);return button('<b>'+esc(r.name)+'</b><span>'+esc(t.label)+' · '+displaySeat(t,r.seat)+'</span>','found','found-row','data-id="'+a(t.id)+'" data-seat="'+r.seat+'"')}).join('');
+ $('matchStatus').textContent=(offline?'上次同步 · ':'')+(results.length?'匹配到 '+results.length+' 位嘉宾':'暂未查到“'+query+'”的已排席位，请核对姓名或联系会务组。');
+ $('matchItems').innerHTML=results.map(({r})=>{const t=byId(board.tables,r.table);return button('<b>'+esc(r.name)+'</b><span>'+esc(t.label)+'</span>','found','found-row','data-id="'+a(t.id)+'" data-seat="'+r.seat+'"')}).join('');
  paintPublicMap();
 }
 function renderPublic(){if(!board)return;$('floorInfo').textContent='';searchPublic()}
