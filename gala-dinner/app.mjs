@@ -1,6 +1,6 @@
 import {delimited,guestRows,mergeImport,readGuestFile} from './guest-import.mjs';
 import {endpoint,publicKey} from './config.mjs';
-import {countSeats,atSeat,recordOf,byId,displaySeat,place,saveGuest,saveTable,removeTable,setRows,layoutChange} from './seating.mjs';
+import {countSeats,atSeat,recordOf,byId,displaySeat,place,saveGuest,saveTable,removeTable,setRows,layoutChange,tableLabels} from './seating.mjs?v=36fdd55d';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const a=esc;
@@ -221,10 +221,13 @@ function renderMove(){
 }
 function renderAdminMap(){
  const map=$('adminMap');
+ const widest=admin.rows.reduce((max,n)=>Math.max(max,n),1);
+ map.style.setProperty('--max',widest);
  const expanded=new Map([...map.querySelectorAll('.more-guests[open]')].map(el=>[
   el.closest('.table-card').dataset.dropTable,el.querySelector('.extra-seats').scrollTop
  ]));
- map.innerHTML=rowsOf(admin).map((group,i)=>'<section class="admin-row"><div class="row-caption">第 '+(i+1)+' 排</div><div class="admin-cards" style="--cols:'+group.length+'">'+group.map(adminTable).join('')+'</div></section>').join('')||'<p class="empty">当前暂无桌位，可在「桌位布局」添加一排。</p>';
+ const rows=rowsOf(admin).map((group,i)=>'<section class="admin-row"><div class="row-caption">第 '+(i+1)+' 排</div><div class="admin-cards" style="--cols:'+group.length+'">'+group.map(adminTable).join('')+'</div></section>').join('');
+ map.innerHTML=rows?'<div class="admin-plan">'+rows+'</div>':'<p class="empty">当前暂无桌位，可在「桌位布局」添加一排。</p>';
  for(const el of map.querySelectorAll('.more-guests')){
   const id=el.closest('.table-card').dataset.dropTable;
   if(expanded.has(id)){el.open=true;el.querySelector('.extra-seats').scrollTop=expanded.get(id)}
@@ -357,8 +360,9 @@ function bindGuestReturn(t){
  };
 }
 function tableForm(id=''){
- const t=byId(admin.tables,id);let k=admin.tables.length+1;while(!t&&admin.tables.some(x=>x.label===String(k).padStart(2,'0')+' 号桌'))k++;
- modal(t?t.label+' · 桌位设置':'新增桌位',(t?tableGuestList(t):'')+'<form id="tableForm"><label class="field">桌名<input name="label" maxlength="24" value="'+a(t?.label||String(k).padStart(2,'0')+' 号桌')+'" required></label><div class="field-pair"><label class="field">主座数<input name="capacity" type="number" min="1" max="20" required value="'+(t?.capacity??10)+'"></label><label class="field">后备位<input name="reserve" type="number" min="0" max="2" required value="'+(t?.reserve??0)+'"></label></div>'+errorBox()+'<div class="form-actions">'+(t?button('删除空桌','table-delete','sub danger','data-id="'+a(t.id)+'"'):'')+'<button type="submit" class="gold">保存桌位</button></div></form>','tableForm');
+ const t=byId(admin.tables,id);
+ const label=t?.label??tableLabels(admin.tables,admin.tables.length+1)();
+ modal(t?t.label+' · 桌位设置':'新增桌位',(t?tableGuestList(t):'')+'<form id="tableForm"><label class="field">桌名<input name="label" maxlength="24" value="'+a(label)+'" required></label><div class="field-pair"><label class="field">主座数<input name="capacity" type="number" min="1" max="20" required value="'+(t?.capacity??10)+'"></label><label class="field">后备位<input name="reserve" type="number" min="0" max="2" required value="'+(t?.reserve??0)+'"></label></div>'+errorBox()+'<div class="form-actions">'+(t?button('删除空桌','table-delete','sub danger','data-id="'+a(t.id)+'"'):'')+'<button type="submit" class="gold">保存桌位</button></div></form>','tableForm');
  if(t)bindGuestReturn(t);
  $('tableForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);commit(s=>saveTable(s,id,f.get('label'),Number(f.get('capacity')),Number(f.get('reserve'))),'桌位设置已保存',null,{submitter:e.submitter})};
 }

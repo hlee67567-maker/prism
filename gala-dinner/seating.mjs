@@ -69,19 +69,25 @@ export function layoutChange(s,rows){
   const removed=new Set(ranked.slice(0,remove).map(t=>t.id));
   return {total,add,removed,displaced:s.records.filter(r=>removed.has(r.table))};
 }
+export function tableLabels(tables,start=1){
+  const used=new Set(tables.map(t=>/^0*(\d+)\s*号桌$/.exec(t.label.trim())?.[1]));
+  return ()=>{
+    while(used.has(String(start)))start++;
+    const label=start+' 号桌';
+    start++;
+    return label;
+  };
+}
 export function setRows(s,rows){
   const change=layoutChange(s,rows);
   if(change.removed.size){
     s.tables=s.tables.filter(t=>!change.removed.has(t.id));
     s.records=s.records.filter(r=>!change.removed.has(r.table));
   }
-  const labels=new Set(s.tables.map(t=>t.label));
-  let number=1;
+  const nextLabel=tableLabels(s.tables);
   for(let i=0;i<change.add;i++){
-    let label;
-    do {label=String(number++).padStart(2,'0')+' 号桌'} while(labels.has(label));
+    const label=nextLabel();
     s.tables.push({id:crypto.randomUUID(),label,capacity:10,reserve:0});
-    labels.add(label);
   }
   s.rows=rows;
   return true;
