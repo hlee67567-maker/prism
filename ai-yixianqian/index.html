@@ -246,11 +246,13 @@ dialog h2 {margin-bottom: 20px}dialog label,.error {font-size: .875rem}
 #tableRoster[open] {display: flex; flex-direction: column}
 .roster-heading,.roster-meta {display: flex; align-items: center; justify-content: space-between; gap: 12px}
 .roster-heading h2 {margin: 0; font-size: clamp(1.22rem,3vw,1.5rem)}
+#rosterTitle:focus {outline: none}
 .roster-close {
   display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -6px -7px -6px 0;
   border: 0; border-radius: 50%; color: #d5e6f5; background: transparent; font: 1.6rem/1 sans-serif;
 }
 .roster-close:hover,.roster-close:focus-visible {background: #b9dfff19}
+.roster-close:focus-visible {outline-color: #9dd9ff}
 .roster-meta {margin: 14px 0 17px; color: var(--secondary); font-size: .8125rem}
 .roster-body {min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid #adcee133; scrollbar-width: thin}
 .roster-list {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px 18px; list-style: none; padding: 8px 0}
@@ -339,8 +341,8 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
 </div>
 <dialog id="tableRoster" class="glass-panel edge-sheen" aria-labelledby="rosterTitle" aria-describedby="rosterNote">
   <div class="roster-heading">
-    <h2 id="rosterTitle"></h2>
-    <button id="rosterClose" type="button" class="roster-close" aria-label="关闭嘉宾名单" autofocus>×</button>
+    <h2 id="rosterTitle" tabindex="-1" autofocus></h2>
+    <button id="rosterClose" type="button" class="roster-close" aria-label="关闭嘉宾名单">×</button>
   </div>
   <div class="roster-meta"><span class="sync" id="rosterSync" role="status"></span><span id="rosterCount"></span></div>
   <div class="roster-body">
@@ -485,6 +487,7 @@ rosterDialog.addEventListener('click', event => {
       event.clientY < rect.top || event.clientY > rect.bottom) rosterDialog.close();
 });
 rosterDialog.addEventListener('close', () => {
+  if (rosterDialog.open || rosterTableId === null) return;
   clearPanelLight();
   const trigger = $('table-' + rosterTableId)?.querySelector('.table-open');
   rosterTableId = null;
