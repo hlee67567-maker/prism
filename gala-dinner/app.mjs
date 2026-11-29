@@ -108,8 +108,8 @@ function rowsOf(s){
 function publicTable(s,t){
  const cap=countSeats(t),number=dialNumber(t),name=number?'号桌':t.label;
  const lit=focusTable?focusTable===t.id:matchedTables.has(t.id);
- const occupied=new Set(s.records.filter(r=>r.table===t.id).map(r=>r.seat));
- const chairs=Array.from({length:cap},(_,i)=>'<i aria-hidden="true" class="chair '+(occupied.has(i+1)?'occupied':'')+'" style="--angle:'+i*360/cap+'deg"></i>').join('');
+ const occupied=s.records.some(r=>r.table===t.id);
+ const chairs=Array.from({length:cap},(_,i)=>'<i aria-hidden="true" class="chair '+(occupied?'occupied':'')+'" style="--angle:'+i*360/cap+'deg"></i>').join('');
  return '<button class="table-node sheen '+(lit?'highlight':'')+'" data-act="public-table" data-id="'+a(t.id)+'" aria-label="'+a(t.label)+'"><span class="dial">'+chairs+'<strong>'+esc(number||String(s.tables.indexOf(t)+1).padStart(2,'0'))+'</strong><small>'+esc(name)+'</small></span></button>';
 }
 function paintPublicMap(){
