@@ -52,7 +52,11 @@ dialog{background:linear-gradient(142deg,#172a40,#0d1b2d);border-color:#7893ad8c
 .table-guests h3 span,.table-guests p{font-size:14px;color:var(--muted);font-weight:normal}
 .table-guests p{margin:0}
 .table-guests ol{list-style:none;margin:0;padding:0 5px 0 0;max-height:min(36vh,16rem);overflow-y:auto}
-.table-guests li{display:flex;align-items:baseline;gap:12px;padding:9px 0}
+.table-guests li{display:block}
+.table-guests li label{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 2px;cursor:pointer}
+.table-guests li input{flex:none;width:18px;height:18px;accent-color:var(--gold)}
+.table-guests .return-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.table-card .unseat-link{display:block;min-height:44px;margin:2px 0 0 auto;padding:6px;font-size:14px}
 .table-guests li+li{border-top:1px solid var(--line)}
 .table-guests .guest-seat{min-width:3.5em;color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
 .table-guests .person-info small{margin-top:2px;line-height:1.45}

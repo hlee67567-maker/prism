@@ -196,6 +196,9 @@ function mapPerson(t,r){
  const selected=r.guest===moveId,position=displaySeat(t,r.seat);
  return '<div class="map-person '+(selected?'moving':'')+'" data-drop-table="'+a(t.id)+'" data-drop-seat="'+r.seat+'" data-person="'+a(g.id)+'"><button type="button" data-act="seat-tap" data-id="'+a(g.id)+'" class="map-guest" aria-pressed="'+selected+'" aria-label="'+a(t.label+' '+position+' '+g.name+' '+profile(g))+'"><span class="seat-no">'+(r.seat>t.capacity?'备'+(r.seat-t.capacity):String(r.seat).padStart(2,'0'))+'</span><span class="person-info"><b>'+esc(g.name)+'</b><small>'+esc(profile(g))+'</small></span></button><button type="button" class="grip" data-drag="'+a(g.id)+'" aria-label="拖动'+a(g.name)+'">⠿</button></div>';
 }
+function unseatButton(t,count){
+ return button('移出已入席嘉宾','table-unseat','text-btn unseat-link','data-id="'+a(t.id)+'" aria-label="'+a(t.label+' · 移出已入席嘉宾')+'"'+(count?'':' disabled'));
+}
 function adminTable(t){
  const assigned=assignedSeats(t);
  const top=assigned.slice(0,cardGuestLimit).map(r=>mapPerson(t,r)).join('');
@@ -209,7 +212,7 @@ function adminTable(t){
   ? button('<span>'+displaySeat(t,vacancy)+' · 空位</span><span class="vacancy-tag">入席</span>','card-place','table-drop vacancy',
     'data-id="'+a(t.id)+'" data-drop-table="'+a(t.id)+'" data-drop-seat="'+vacancy+'" data-seat="'+vacancy+'" aria-label="'+a(t.label+' '+displaySeat(t,vacancy)+' 空位，可入席')+'"')
   : '<div class="full-table">已满桌 · 可互换席位</div>';
- return '<article class="table-card sheen" data-drop-table="'+a(t.id)+'"><header><button class="table-title-btn" data-act="admin-table" data-id="'+a(t.id)+'">'+esc(t.label)+'</button>'+button('···','table-edit','table-menu','data-id="'+a(t.id)+'" aria-label="查看'+a(t.label)+'已入席嘉宾及桌位设置"')+'</header>'+landing+'<div class="card-seats">'+top+'</div>'+overflow+'</article>';
+ return '<article class="table-card sheen" data-drop-table="'+a(t.id)+'"><header><button class="table-title-btn" data-act="admin-table" data-id="'+a(t.id)+'">'+esc(t.label)+'</button>'+button('···','table-edit','table-menu','data-id="'+a(t.id)+'" aria-label="查看'+a(t.label)+'已入席嘉宾及桌位设置"')+'</header>'+landing+'<div class="card-seats">'+top+'</div>'+overflow+unseatButton(t,assigned.length)+'</article>';
 }
 function renderMove(){
  if(!admin)return;const g=byId(admin.guests,moveId);$('moveStrip').hidden=!g;
@@ -263,14 +266,14 @@ $('batchDest').onchange=e=>{batchTable=e.target.value;renderBatch()};
 document.addEventListener('change',e=>{if(e.target.name!=='rosterPick'||!admin)return;
  if(e.target.checked)rosterSelection.add(e.target.value);else rosterSelection.delete(e.target.value);if(moveId){moveId='';renderAdminMap()}renderBatch();
 });
-async function commit(mutate,success,after=null,{undo=false}={}){
+async function commit(mutate,success,after=null,{undo=false,keepOpen=false,submitter=null}={}){
  if(!admin||busy)return;
  const before=cloning(admin),next=cloning(admin);let changed;
  try{changed=mutate(next);if(changed===false){showError('嘉宾已经在所选位置');return}}catch(e){showError(errText(e));return}
- busy=true;const previousRevision=revision;$('adminPage').setAttribute('aria-busy','true');$('closeDialog').disabled=true;const submit=dialog.querySelector('button[type="submit"],.form-actions .gold');if(submit)submit.disabled=true;
+ busy=true;const previousRevision=revision;$('adminPage').setAttribute('aria-busy','true');$('closeDialog').disabled=true;const submit=submitter||dialog.querySelector('button[type="submit"],.form-actions .gold');if(submit)submit.disabled=true;
  try{
    const data=await rpc('baobao_dinner_admin',{management_code:password,action:'save',expected_revision:previousRevision,proposal:next});
-   undoStep=undo?null:before;acceptAdmin(data);if(dialog.open)dialog.close();view=null;if(after)after();notify(success)
+   undoStep=undo?null:before;acceptAdmin(data);if(!keepOpen){if(dialog.open)dialog.close();view=null}if(after)after();notify(success)
  }catch(e){
    if(e.status===409){undoStep=null;try{const data=await rpc('baobao_dinner_admin',{management_code:password,action:'load'});acceptAdmin(data);if(dialog.open)dialog.close();view=null;notify('现场座次已有更新，已载入最新版本。请重新操作。')}catch{markSync(false);showError('现场座次已有更新，重新连接后再试。')}}
    else{if(!e.status)markSync(false);showError(errText(e))}
@@ -319,15 +322,45 @@ function tableGuestList(t){
  const items=seats.map(r=>{
   const g=byId(admin.guests,r.guest);
   const details=profile(g);
-  return '<li><span class="guest-seat">'+displaySeat(t,r.seat)+'</span><div class="person-info"><b>'+esc(g.name)+'</b>'+(details?'<small>'+esc(details)+'</small>':'')+'</div></li>';
+  return '<li><label><input type="checkbox" name="returnGuest" value="'+a(g.id)+'"><span class="guest-seat">'+displaySeat(t,r.seat)+'</span><span class="person-info"><b>'+esc(g.name)+'</b>'+(details?'<small>'+esc(details)+'</small>':'')+'</span></label></li>';
  }).join('');
  return '<section class="table-guests" aria-labelledby="tableGuestTitle"><h3 id="tableGuestTitle">已入席嘉宾 <span>'+seats.length+' 位</span></h3>'+
-  (items?'<ol tabindex="0" aria-label="全桌已入席嘉宾，按座号排列">'+items+'</ol>':'<p>本桌暂无已入席嘉宾</p>')+'</section>';
+  (items?'<form id="returnGuests"><ol aria-label="选择移回待排座的嘉宾">'+items+'</ol><div class="return-actions"><button class="sub" type="submit" disabled>移回待排座</button></div></form>':'<p>本桌暂无已入席嘉宾</p>')+'</section>';
+}
+function bindGuestReturn(t){
+ const form=$('returnGuests');
+ if(!form)return;
+ const submit=form.querySelector('button[type="submit"]');
+ const selected=()=>new Set(new FormData(form).getAll('returnGuest'));
+ form.onchange=()=>{
+  const count=selected().size;
+  submit.disabled=!count;
+  submit.textContent=count?'将 '+count+' 位移回待排座':'移回待排座';
+ };
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const ids=selected();
+  if(!ids.size||busy)return;
+  const keepOpen=view==='tableForm';
+  commit(s=>{
+   for(const guest of ids){
+    if(recordOf(s,guest)?.table!==t.id)throw Error('所选嘉宾的桌位已变更，请重新选择');
+   }
+   s.records=s.records.filter(r=>r.table!==t.id||!ids.has(r.guest));
+  },ids.size+' 位嘉宾已移回待排座',()=>{
+   if(keepOpen){
+    form.closest('.table-guests').outerHTML=tableGuestList(t);
+    bindGuestReturn(t);
+    $('modalTitle').focus({preventScroll:true});
+   }
+  },{keepOpen,submitter:submit});
+ };
 }
 function tableForm(id=''){
  const t=byId(admin.tables,id);let k=admin.tables.length+1;while(!t&&admin.tables.some(x=>x.label===String(k).padStart(2,'0')+' 号桌'))k++;
  modal(t?t.label+' · 桌位设置':'新增桌位',(t?tableGuestList(t):'')+'<form id="tableForm"><label class="field">桌名<input name="label" maxlength="24" value="'+a(t?.label||String(k).padStart(2,'0')+' 号桌')+'" required></label><div class="field-pair"><label class="field">主座数<input name="capacity" type="number" min="1" max="20" required value="'+(t?.capacity??10)+'"></label><label class="field">后备位<input name="reserve" type="number" min="0" max="2" required value="'+(t?.reserve??0)+'"></label></div>'+errorBox()+'<div class="form-actions">'+(t?button('删除空桌','table-delete','sub danger','data-id="'+a(t.id)+'"'):'')+'<button type="submit" class="gold">保存桌位</button></div></form>','tableForm');
- $('tableForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);commit(s=>saveTable(s,id,f.get('label'),Number(f.get('capacity')),Number(f.get('reserve'))),'桌位设置已保存')};
+ if(t)bindGuestReturn(t);
+ $('tableForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);commit(s=>saveTable(s,id,f.get('label'),Number(f.get('capacity')),Number(f.get('reserve'))),'桌位设置已保存',null,{submitter:e.submitter})};
 }
 function layoutForm(){
  const rows=[...admin.rows];
@@ -499,6 +532,11 @@ document.addEventListener('click',e=>{
  case 'guest-delete':{const g=byId(admin.guests,id);confirmAction('移出嘉宾名单','将移出 '+g.name+' 并释放其晚宴席位。',()=>commit(s=>{s.guests=s.guests.filter(g=>g.id!==id);s.records=s.records.filter(r=>r.guest!==id)},'嘉宾已移出晚宴名单'));break}
  case 'table-add':tableForm();break;
  case 'table-edit':tableForm(id);break;
+ case 'table-unseat':{
+  const t=byId(admin.tables,id);
+  if(t){modal(t.label+' · 移出已入席嘉宾',tableGuestList(t)+errorBox(),'tableUnseat');bindGuestReturn(t)}
+  break;
+ }
  case 'table-delete':confirmAction('删除空桌','仅可删除没有嘉宾的桌位，排布将同步调整。',()=>commit(s=>removeTable(s,id),'空桌已删除'));break;
  case 'admin-table':if(moveId||rosterSelection.size)placeGroup(id);else openTable(id,true);break;
  case 'table-pick':closeModal();placeGroup(id);break;
