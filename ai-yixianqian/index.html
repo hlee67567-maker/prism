@@ -159,6 +159,8 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 #tables:empty {min-height: clamp(232px,26vw,311px)}
 .seat-scroll {max-width:100%;overflow-x:auto;padding-block:6px;margin-block:-6px}
 .table {position: relative; display: grid; align-content: start; justify-items: center; min-width: 0; padding: 7px 0 13px; gap: 11px; scroll-margin-block: 25px}
+.table-open {position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 12px; background: transparent; -webkit-tap-highlight-color: transparent}
+.table-open:focus-visible {outline-offset: -2px}
 .table h3 {
   position: relative; display: flex; align-items: baseline; justify-content: center; align-content: center; flex-wrap: wrap; gap: 2px;
   width: clamp(48px,4.4vw,62px); max-width: 98%; aspect-ratio: 1; margin: 0; border-radius: 50%; border: 1px solid transparent;
@@ -236,6 +238,25 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 dialog {width: min(370px,calc(100% - 32px)); padding: 26px; border: 1px solid #799bc158; border-radius: 22px; background: linear-gradient(145deg,#365879c9,#101e34de); -webkit-backdrop-filter: blur(25px) saturate(1.3); backdrop-filter: blur(25px) saturate(1.3); color: var(--ink); box-shadow: inset 0 1px 0 #def5ff50,0 0 26px #499fff24,0 24px 80px #030c1a80}
 dialog::backdrop {background: #030c1bbd; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px)}
 dialog h2 {margin-bottom: 20px}dialog label,.error {font-size: .875rem}
+#tableRoster {
+  position: fixed; inset: 0; margin: auto; width: min(440px,calc(100% - 32px));
+  max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+  padding: clamp(20px,4vw,30px); overflow: visible; background-color: #102239ed;
+}
+#tableRoster[open] {display: flex; flex-direction: column}
+.roster-heading,.roster-meta {display: flex; align-items: center; justify-content: space-between; gap: 12px}
+.roster-heading h2 {margin: 0; font-size: clamp(1.22rem,3vw,1.5rem)}
+.roster-close {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -6px -7px -6px 0;
+  border: 0; border-radius: 50%; color: #d5e6f5; background: transparent; font: 1.6rem/1 sans-serif;
+}
+.roster-close:hover,.roster-close:focus-visible {background: #b9dfff19}
+.roster-meta {margin: 14px 0 17px; color: var(--secondary); font-size: .8125rem}
+.roster-body {min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid #adcee133; scrollbar-width: thin}
+.roster-list {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px 18px; list-style: none; padding: 8px 0}
+.roster-list li {padding: 7px 2px; overflow-wrap: anywhere; color: #f0f6ff; font-weight: 500}
+.roster-empty {padding: 22px 0; text-align: center; color: var(--secondary)}
+.roster-note {margin-top: 16px; text-align: right; color: var(--secondary); font-size: .75rem}
 dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; border: 1px solid #6c8aa7; border-radius: 10px; background: #09172a; color: var(--ink)}
 .error {color: #ffb6af}.actions {display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px}.actions button {border-radius: 12px; min-height: 44px; padding-inline: 16px}
 .dismiss {border: 1px solid #8ba4c240; color: #dfebfa; background: #c5dfff0a}.login:disabled {opacity: .55}
@@ -299,7 +320,7 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
     </section>
   <div class="venue">
     <section class="map glass-panel edge-sheen" aria-labelledby="mapTitle">
-    <div class="heading"><h2 id="mapTitle">现场座位图</h2><div class="overall">全场入席进度 <span id="overallMeter"></span></div></div>
+    <div class="heading"><h2 id="mapTitle" tabindex="-1">现场座位图</h2><div class="overall">全场入席进度 <span id="overallMeter"></span></div></div>
     <div class="floor"><div class="stage">舞台 · LED</div><div class="seat-scroll"><div id="tables"></div></div><p class="rear">会场后方</p></div>
   </section>
     <section class="feed glass-panel edge-sheen" aria-labelledby="feedTitle">
@@ -316,6 +337,18 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
   </div>
 </main>
 </div>
+<dialog id="tableRoster" class="glass-panel edge-sheen" aria-labelledby="rosterTitle" aria-describedby="rosterNote">
+  <div class="roster-heading">
+    <h2 id="rosterTitle"></h2>
+    <button id="rosterClose" type="button" class="roster-close" aria-label="关闭嘉宾名单" autofocus>×</button>
+  </div>
+  <div class="roster-meta"><span class="sync" id="rosterSync" role="status"></span><span id="rosterCount"></span></div>
+  <div class="roster-body">
+    <ul class="roster-list" id="rosterNames" aria-label="已入席嘉宾姓名"></ul>
+    <p class="roster-empty" id="rosterEmpty" hidden></p>
+  </div>
+  <p class="roster-note" id="rosterNote">以姓名首字母次序显示。</p>
+</dialog>
 <dialog id="gate" aria-labelledby="gateTitle"><form id="auth"><h2 id="gateTitle">管理员后台</h2><label for="password">管理员密码</label><input id="password" type="password" required autocomplete="current-password" maxlength="256"><p class="error" id="error" role="alert"></p><div class="actions"><button class="dismiss" type="button" id="cancel">取消</button><button class="login" id="submit" type="submit">进入后台</button></div></form></dialog>
 <script src="seat-layout.js"></script>
 <script>window.SEATING_API = 'https://wkipxttondskeefqwswp.supabase.co/rest/v1/rpc/baobao_forum_api';
@@ -395,6 +428,68 @@ let results = [];
 let resultsKey = '';
 let composing = false;
 let offline = false;
+
+const pinyin = new Intl.Collator('zh-CN-u-co-pinyin', {sensitivity: 'base'});
+const surnameReadings = new Map(Object.entries({
+  '曾':'增', '单':'山', '解':'谢', '仇':'求', '区':'欧', '查':'渣', '缪':'妙',
+  '尉迟':'玉迟', '万俟':'墨齐', '长孙':'掌孙'
+}));
+// ICU's pinyin index boundaries let Latin and Chinese names share the same A–Z order.
+const pinyinInitials = [...'ZYXWTSRQPONMLKJHGFEDCBA'];
+function rosterSortKey(name) {
+  const text = name.trim().normalize('NFKC');
+  const family = surnameReadings.has(text.slice(0,2)) ? text.slice(0,2) : text.slice(0,1);
+  const reading = (surnameReadings.get(family) || family) + text.slice(family.length);
+  const letter = reading.normalize('NFD').charAt(0).toUpperCase();
+  const initial = /^[A-Z]$/.test(letter) ? letter :
+    pinyinInitials.find(key => pinyin.compare(reading, '\uFDD0' + key) >= 0) || '';
+  return {name, initial, reading};
+}
+let rosterTableId = null;
+function updateRoster() {
+  if (rosterTableId === null) return;
+  const exists = snapshot.tables.some(table => table.id === rosterTableId);
+  const guests = snapshot.arrivals.filter(guest => guest.table === rosterTableId)
+    .map(guest => rosterSortKey(guest.name))
+    .sort((a,b) => a.initial.localeCompare(b.initial,'en') || pinyin.compare(a.reading,b.reading) || pinyin.compare(a.name,b.name));
+  $('rosterNames').replaceChildren(...guests.map(guest => element('li',guest.name)));
+  $('rosterNames').hidden = !guests.length;
+  $('rosterCount').textContent = exists ? guests.length + ' 位已入席' : '';
+  $('rosterEmpty').hidden = guests.length > 0;
+  $('rosterEmpty').textContent = exists ? '本桌暂无已入席嘉宾' : '该桌已撤销';
+}
+function updateRosterSync() {
+  const status = $('rosterSync');
+  const message = offline ? '同步中断 · 显示上次名单' : '名单实时更新';
+  if (status.textContent !== message) status.textContent = message;
+  status.dataset.live = offline ? 'no' : 'yes';
+}
+const rosterDialog = $('tableRoster');
+$('tables').addEventListener('click', event => {
+  const button = event.target.closest('.table-open');
+  if (!button) return;
+  rosterTableId = Number(button.dataset.table);
+  $('rosterTitle').textContent = tableLabel(rosterTableId) + ' · 已入席嘉宾';
+  updateRoster();
+  updateRosterSync();
+  clearPanelLight();
+  rosterDialog.showModal();
+  rosterDialog.querySelector('.roster-body').scrollTop = 0;
+  void refresh();
+});
+$('rosterClose').onclick = () => rosterDialog.close();
+rosterDialog.addEventListener('click', event => {
+  if (event.target !== rosterDialog) return;
+  const rect = rosterDialog.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom) rosterDialog.close();
+});
+rosterDialog.addEventListener('close', () => {
+  clearPanelLight();
+  const trigger = $('table-' + rosterTableId)?.querySelector('.table-open');
+  rosterTableId = null;
+  (trigger || $('mapTitle')).focus({preventScroll: true});
+});
 
 function progressMeter(count, capacity, label) {
   const percent = capacity > 0 ? Math.max(0, Math.min(100, count / capacity * 100)) : 0;
@@ -600,6 +695,7 @@ function renderActivity(arrivals) {
 function renderBoard(data) {
   snapshot = data;
   const tables = [...data.tables].sort((a,b) => a.id-b.id);
+  const focusedTable = document.activeElement?.closest('.table');
   const tableNodes = document.createDocumentFragment();
   const occupied = new Map();
   for (const {table} of data.arrivals) occupied.set(table, (occupied.get(table) || 0) + 1);
@@ -608,13 +704,21 @@ function renderBoard(data) {
     card.id = 'table-' + table.id;
     const label = element('h3', null);
     label.append(element('span', String(table.id).padStart(2,'0')), element('span','桌','unit'));
-    card.append(label, progressMeter(occupied.get(table.id) || 0, table.capacity, tableLabel(table.id) + '入席进度'));
+    const open = element('button', null, 'table-open');
+    open.type = 'button';
+    open.dataset.table = table.id;
+    open.setAttribute('aria-label', '查看' + tableLabel(table.id) + '已入席嘉宾');
+    open.setAttribute('aria-haspopup', 'dialog');
+    open.setAttribute('aria-controls', 'tableRoster');
+    card.append(label, progressMeter(occupied.get(table.id) || 0, table.capacity, tableLabel(table.id) + '入席进度'), open);
     tableNodes.append(card);
   }
   const overall = progressMeter(data.arrivals.length, tables.reduce((n,t) => n+t.capacity, 0), '全场入席进度');
   $('overallMeter').replaceChildren(overall);
   $('tables').replaceChildren(tableNodes);
   SeatLayout.place($('tables'), SeatLayout.rowsFor(tables.length, data.rowLayout));
+  if (focusedTable) ($(focusedTable.id)?.querySelector('.table-open') || $('mapTitle')).focus({preventScroll: true});
+  updateRoster();
   renderActivity(data.arrivals);
   updateLookup();
 }
@@ -633,7 +737,10 @@ async function refresh() {
     if (!offline) { offline = true; updateLookup(); }
     $('sync').textContent = snapshot ? '同步中断 · 显示上次结果' : '连接中断 · 正在重试';
     $('sync').dataset.live = 'no';
-  } finally { fetching = false; }
+  } finally {
+    if (rosterDialog.open) updateRosterSync();
+    fetching = false;
+  }
 }
 $('entry').onclick=()=>{$('auth').reset();$('error').textContent='';$('gate').showModal();$('password').focus();};
 $('cancel').onclick=()=>$('gate').close();
