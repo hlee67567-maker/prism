@@ -18,7 +18,7 @@
 body {margin: 0; background: #050c1a; color: var(--ink); -webkit-font-smoothing: antialiased}
 button,input {font: inherit}
 button {cursor: pointer}
-button:focus-visible,input:focus-visible {outline: 3px solid #54adff; outline-offset: 4px}
+button:focus-visible,input:focus-visible {outline: 2px solid #efd19b; outline-offset: 4px}
 h1,h2,h3,p,ul,ol {margin: 0}
 [hidden] {display: none !important}
 .page {
@@ -88,8 +88,7 @@ main {position: relative; max-width: var(--page); margin-inline: auto}
 .lookup {position: relative; max-width: 670px; margin: 0 auto clamp(25px,3.7vw,56px)}
 .glass-panel {
   position: relative; isolation: isolate;
-  --light-x: 32%; --light-y: 0%;
-  border: 1px solid rgba(167,208,246,.32);
+  border: 1px solid #a7c7ed42;
   background:
     url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAADx0lEQVR42oWY247rKhBEa9ogxP9/rIXAeL9AzpoSmWMpiuNw6Ut1deGf932TpLk+klQltfW7rPsk6dJ/V5cU61lb9yFprDnPutd6PnG/r/2s4L/OjeZ6eGNSmIF7kSQp6/eVlxGPbV6WA2ON6Tavr3WTpEHPhE32Yjeez2UcrxvO3Ov/jEhtB8fa8IGRdX1vJy9JKZAmn5AsPYzawLhgyNenmOc7LQNG3CvyXPdKa2LGJryqReI2DDzwMANPAhQY/WxrCI5NSc/P+74BD+6dS0vdBDiL5Z8YSUivDJOBiBEev7CbDkDeCxPENK7B6D1uoCIHgC9UKHHJQmGlfRYOC3s24IallGnYVfOscRmpvA5jEhzc0W00iDzRAc4L0RDCfR2iWgFictBjvy9sfgEin+Ak5HCH7oZ3TogXDN7RKzCuHoDP6JMmGOVPSn/e960YRNY9ses4RGU/r1jDjavIAAsmgNUiKX7e9+Xiw/J7W3WcqIHXaUxFJHdRkKd+Ge/eV1ROt56TD/xUrBcNo4WK/xow+az1kvFbsJQF7LD8Y313GNFQumGGs+RZKLtVXNhz71F3JpI1ynZIz8R3Rc5vwwmdq2u+A3wCHsW4KG9Qx4GJn+VJt5Kf4CqSXj84kow6soE+nSTKNkh/lO9f+sb7UVghOLhpkI+pfBhmQIcX/bCojPLT2uiGYenQoDueBebuYDR25goQZ4R8GjuzMtuh7JsJudvYntzjfW4SiP0gugIlGzBYVt7j0JiHMXWy1E7bOyTVsLYwEIkJrRSI1LD24Qa6QpjWdqjXMxyZkvpm6mShn+jS8wsbh8mHBqNYpVynwJlhuAxJ98mgCyHMmEzqd7HWjM9uGCm7D/BR80pjNYz1aUZkwzRzsUVIhBMY7GgtDWw9AfZpwZibh8IUIrnnL96RER0jXCy6TrI6KMkSpuzCwitUVzVv6LVw7moGZEFBFkSTZ7hPipOF3XXKqadROkzT2N7fKGuzgZnV9VGNG9T6Q1Q53Yfp6dNhgB0gH45Qriy3QyXsFNlB693o3nlDh+N1AgQmZOu0w+eJRoqkJ9lZvB2kwm3/uZwodigIpPE0t1p/3Jr6kXTFQXK6cqyHlBRjaurxjDcjm5uqHUZdyG1s9UCJn14i9C8padYqwio0QxE2HI+83C+ktG4e0pfe4wDv/8NL9VBl34R/sjPah9viEL4wbji9ZKDWcYLsRp7jUIHkPCqAT3MNA2h8OfKkL8qxHuTpZRxVjbmb9cspKaUvm8w/Xs1Q88iYmy3HNdJO53Xgqt0f4x+M1OiN93XRUwAAAABJRU5ErkJggg==") repeat,
     linear-gradient(142deg,rgba(210,236,255,.15),transparent 29%,rgba(47,100,167,.05) 68%,rgba(134,186,244,.11)),
@@ -99,30 +98,23 @@ main {position: relative; max-width: var(--page); margin-inline: auto}
   box-shadow: inset 0 1px 0 #e4f6ff38, inset 0 -1px 0 #80bcff16,
               0 15px 38px -19px #000b, 0 2px 8px #0210293b;
 }
-.glass-panel::before,.glass-panel::after {
-  content: ""; position: absolute; pointer-events: none; border-radius: inherit;
+.edge-sheen {
+  position: relative; isolation: isolate;
 }
-.glass-panel::before {
-  inset: 0; z-index: -1; opacity: 0;
-  background: radial-gradient(ellipse 280px 180px at var(--light-x) var(--light-y),#88c9ff28,transparent 100%);
-  transition: opacity .22s ease;
-}
-.glass-panel::after {
-  inset: -1px; padding: 1px;
-  background: radial-gradient(ellipse 210px 140px at var(--light-x) var(--light-y),#e5f9ff 0%,#6abbff 35%,transparent 95%),
-              linear-gradient(140deg,#d1efff90,transparent 27% 69%,#569aff83);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+.edge-sheen::after {
+  content: ""; position: absolute; z-index: 2; inset: -1px;
+  padding: 1.4px; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(140px circle at var(--light-x,45%) var(--light-y,10%),
+    #ffe0a6 0%, #9dd9ff 42%, #6b9dff66 69%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  opacity: .55; transition: opacity .22s ease;
+  opacity: 0; transition: opacity .16s ease;
 }
-.glass-panel.is-lit,.glass-panel:focus-within {
-  border-color: #79bbff9c;
-  box-shadow: inset 0 1px 0 #e4f6ff55,0 0 0 1px #79b9ff4a,0 0 22px #2687ff38,0 18px 42px -20px #000b;
-}
-.glass-panel.is-lit::before,.glass-panel.is-lit::after,
-.glass-panel:focus-within::after {opacity: 1}
+.edge-sheen.is-lit::after,.edge-sheen:focus-within::after {opacity: 1}
+.glass-panel:active,#entry:active {border-color: #e5c99d}
+.searchbox:focus-within {border-color: #b8d4f4a6}
 .searchbox {display: flex; align-items: center; gap: 14px; padding: 6px 7px 6px 23px; border-radius: 50px; background-color: #112842ad}
 .searchbox button {
   flex: none; background: linear-gradient(150deg,#d7edff,#a9cde9 60%,#91b6d6); color: #112943;
@@ -186,9 +178,9 @@ h2 {color: #f3f6fc; font-size: clamp(1.38rem,1.9vw,1.8rem); font-weight: 600; li
 .unit {font-family: -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size: .7rem; font-weight: 500; letter-spacing: 0}
 .table .track {height: 4px; width: clamp(32px,3.35vw,46px); max-width: 83%}
 @media (hover: hover) and (pointer: fine) {
-  .table:not(.located):hover h3 {transform: translateY(-2px); border-color: #8bc7ffa8; box-shadow: inset 0 0 0 3px #c4eaff0d,0 0 13px #42a3ff55}
+  .table:not(.located):hover h3 {transform: translateY(-2px); border-color: #d9c29e; box-shadow: inset 0 0 0 3px #21374a,inset 0 0 0 4px #b0d4e454,0 0 23px #aacbea33}
 }
-.table:not(.located):active h3 {border-color: #9bd6ff; box-shadow: 0 0 13px #399dff69}
+.table:not(.located):active h3 {border-color: #e5c99d; box-shadow: inset 0 0 0 3px #21374a,0 0 16px #aacbea33}
 .table.located h3 {transform: translateY(-4px); color: white; border-color: #d8f5ff; background: radial-gradient(ellipse at 35% 15%,#79b9e9,#326eaa 60%,#205589); box-shadow: inset 0 1px 1px #e5f7ffb3,0 0 0 3px #8ad6ff35,0 7px 25px #348fe9a3}
 .table.located::after {content: "已入席"; color: #caefff; font-size: .75rem; line-height: 1; position: absolute; bottom: -3px}
 .rear {display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; color: #a8b9cc; font-size: .75rem; letter-spacing: .12em}
@@ -276,14 +268,14 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
   .glass-panel {background-color: #13283de8}
 }
 @media(prefers-reduced-motion: reduce) {
-  .table h3,.glass-panel::before,.glass-panel::after {transition: none}
+  .table h3,.edge-sheen::after {transition: none}
   .table:not(.located):hover h3,.searchbox button:active,#latest:enabled:active,#entry:active,.match:active {transform: none}
 }
 
 @media(forced-colors: active) {
   .history-rail::before,.history-thumb {forced-color-adjust: none}
   .history-rail::before {background: GrayText}.history-thumb {background: Highlight}
-  .glass-panel::before,.glass-panel::after {display: none}
+  .edge-sheen::after {display: none}
   .glass-panel {border: 1px solid CanvasText; box-shadow: none}
   .track {border: 1px solid CanvasText}.track-fill {background: Highlight; forced-color-adjust: none}
   .table.located h3 {outline: 3px solid Highlight}
@@ -293,12 +285,12 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
 <body><div class="page">
 <div class="ambient" aria-hidden="true"><div class="ambient-band"><img src="forum-background.webp" alt="" width="1984" height="1417"></div></div>
 <div class="master-frame" aria-hidden="true"><img src="forum-background.webp" alt="" width="1984" height="1417" fetchpriority="high"></div>
-<header class="masthead"><button id="entry" type="button"><span class="lock" aria-hidden="true"></span>管理员后台</button></header>
+<header class="masthead"><button id="entry" class="edge-sheen" type="button"><span class="lock" aria-hidden="true"></span>管理员后台</button></header>
 <div class="hero"><img class="hero-lettering" src="forum-title.webp" width="1984" height="974" alt="" fetchpriority="high"><h1 class="sr-only">AI + 出海 · 大变局下中国律所的战略与未来</h1><p class="sr-only">金山办公、法律先生 · 中国律所发展高端论坛 · 2026年11月29日</p></div>
 <main>
   <section class="lookup" aria-labelledby="lookupTitle">
       <h2 class="sr-only" id="lookupTitle">查询桌号</h2>
-      <form class="searchbox glass-panel" id="lookup" role="search" aria-labelledby="lookupTitle">
+      <form class="searchbox glass-panel edge-sheen" id="lookup" role="search" aria-labelledby="lookupTitle">
         <span class="lens" aria-hidden="true"></span><input id="query" aria-label="嘉宾姓名" placeholder="输入姓氏或名字" aria-controls="matches" type="search" enterkeyhint="search" autocomplete="off" maxlength="80">
         <button type="submit">查询桌号</button>
       </form>
@@ -306,11 +298,11 @@ dialog input {width: 100%; padding: 11px 12px; margin: 6px 0; min-height: 44px; 
       <ul class="matches" id="matches" aria-label="匹配的已入席嘉宾"></ul>
     </section>
   <div class="venue">
-    <section class="map glass-panel" aria-labelledby="mapTitle">
+    <section class="map glass-panel edge-sheen" aria-labelledby="mapTitle">
     <div class="heading"><h2 id="mapTitle">现场座位图</h2><div class="overall">全场入席进度 <span id="overallMeter"></span></div></div>
     <div class="floor"><div class="stage">舞台 · LED</div><div class="seat-scroll"><div id="tables"></div></div><p class="rear">会场后方</p></div>
   </section>
-    <section class="feed glass-panel" aria-labelledby="feedTitle">
+    <section class="feed glass-panel edge-sheen" aria-labelledby="feedTitle">
       <div class="heading">
         <h2 id="feedTitle">欢迎莅临</h2>
         <div class="feed-tools"><span class="sync" id="sync" role="status">正在同步</span><button type="button" id="latest" aria-controls="activity" disabled>回到最新</button></div>
@@ -364,7 +356,7 @@ function clearPanelLight() {
   litPanel = null;
 }
 function lightPanel(event) {
-  const panel = event.target.closest?.('.glass-panel');
+  const panel = event.target.closest?.('.edge-sheen');
   if (panel !== litPanel) clearPanelLight();
   if (!panel) return;
   clearTimeout(touchFeedbackTimer);
